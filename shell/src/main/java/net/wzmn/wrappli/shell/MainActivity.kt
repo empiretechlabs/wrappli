@@ -191,16 +191,17 @@ open class MainActivity : Activity() {
             web.reload()
             keepInWrappli("blockAds", on)
         }
-        // Desktop site: Wrappli keeps it (the app has no say of its own); the page loads again as
-        // the new kind of browser. Only with Wrappli there to keep it.
+        // Desktop site: always in ⋮ so you can switch PC layout without opening Wrappli.
+        // Wrappli keeps the choice when linked; otherwise it still applies for this session.
         val desktopToggle = HeaderBar.Toggle(PageMenu.DESKTOP, { config.desktop }) { on ->
             keepInWrappli("desktop", on) {
+                if (config.desktop != on) config = config.copy(desktop = on)
                 listOfNotNull(web, popups.webView).forEach { applyDesktop(it); it.reload() }
             }
         }
         val refreshToggle = HeaderBar.Toggle(PageMenu.AUTO_REFRESH, { autoRefresh.isOn }) { on -> autoRefresh.setOn(on) }
         val remoteToggle = HeaderBar.Toggle(PageMenu.TV_LINKS, { tv?.links == true }) { on -> tv?.links = on; keepInWrappli("tvLinks", on) }
-        val toggles = { listOfNotNull(remoteToggle.takeIf { tv != null }, refreshToggle.takeIf { config.autoRefresh }, headerToggle.takeIf { !config.fullScreen }, fullToggle.takeIf { !localToggles }, pullToggle(), adsToggle.takeIf { AdBlocker.available || !localToggles }, desktopToggle.takeIf { !localToggles }) }
+        val toggles = { listOfNotNull(remoteToggle.takeIf { tv != null }, refreshToggle.takeIf { config.autoRefresh }, headerToggle.takeIf { !config.fullScreen }, fullToggle.takeIf { !localToggles }, pullToggle(), adsToggle.takeIf { AdBlocker.available || !localToggles }, desktopToggle) }
         // The site's main color, else its background color, so the bar matches the page.
         val h = HeaderBar(this, config.name, barColor, ::onPageMenu, toggles, config.showAddress, addressInMenu = localToggles)
         column.addView(h.view, LinearLayout.LayoutParams(MATCH_PARENT, (64 * resources.displayMetrics.density).toInt()))

@@ -1,0 +1,1 @@
+Desktop site when creating an app (Advanced), and always toggleable from the app's ⋮ menu.

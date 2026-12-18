@@ -1141,7 +1141,7 @@ private fun summary(page: SettingsPage, s: AppSettingsState): String = when (pag
     SettingsPage.MEDIA -> contents(stringResource(R.string.main_bg_play), stringResource(R.string.main_floating_video))
     SettingsPage.PRIVACY -> contents(stringResource(R.string.main_site_permissions), stringResource(R.string.main_ads), stringResource(R.string.lock_section))
     SettingsPage.NOTIFICATIONS -> stringResource(if ("notifications" in s.blockedPermissions) R.string.main_summary_notif_off else R.string.main_summary_notif_on)
-    SettingsPage.ADVANCED -> contents(stringResource(R.string.main_user_agent), stringResource(R.string.session_cookies))
+    SettingsPage.ADVANCED -> contents(stringResource(R.string.main_desktop_site), stringResource(R.string.main_user_agent), stringResource(R.string.session_cookies))
     else -> ""
 }
 
@@ -1297,7 +1297,7 @@ private fun SettingsGroup(
             PlainHttpChoice(s.plainHttp) { v -> if (onPlainHttp != null) onPlainHttp(v) else { s.plainHttp = v; changed("plainHttp") } }
         }
         SettingsPage.ADVANCED -> {
-            if (!forNewApp) Gated(g, "desktop", stringResource(R.string.main_desktop_site)) { DesktopSwitch(s.desktop) { s.desktop = it; changed("desktop") } }
+            Gated(g, "desktop", stringResource(R.string.main_desktop_site)) { DesktopSwitch(s.desktop) { s.desktop = it; changed("desktop") } }
             Gated(g, "userAgentMode", stringResource(R.string.main_user_agent)) {
                 UserAgentChoice(s.userAgentMode, s.userAgentCustom, { s.userAgentMode = it; changed("userAgentMode") }, { s.userAgentCustom = it; changed("userAgentCustom") })
             }
