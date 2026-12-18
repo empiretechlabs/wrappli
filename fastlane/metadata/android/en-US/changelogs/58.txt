@@ -1,0 +1,1 @@
+Shared APKs are a normal few megabytes again (shell no longer over-shrunk to ~1 MB), and the share includes a short caption so recipients know it is a Wrappli app.

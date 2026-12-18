@@ -24,8 +24,9 @@ android {
 
     buildTypes {
         release {
-            isMinifyEnabled = true
-            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            // Not minified: a ~1 MB APK looks like malware when people share it. Keeping the full
+            // shell makes generated apps a normal few megabytes without packing the website in.
+            isMinifyEnabled = false
             // Left unsigned: the manager re-signs each generated app on the device.
             signingConfig = null
             vcsInfo.include = false

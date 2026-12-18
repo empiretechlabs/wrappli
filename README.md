@@ -30,7 +30,7 @@ home-screen shortcut:
 - **VPN friendly**: VPN and firewall apps that work per app, such as RethinkDNS, can treat each site separately
 - **Icon editor**: your own picture, background, size, shape and color
 - **Package name**: set or change the app's Android id when creating an app, or later in Settings → App details
-- **Download**: save or share an app as an APK (installable on Android)
+- **Download**: save or share an app as an APK (the site loads online; the file is a few megabytes)
 - **Session cookies**: paste your own sign-in cookies from each app's ⋮ menu (or Wrappli → Advanced)
 - **Desktop site**: PC-like Windows Chrome identity and ~1280px layout (⋮ menu)
 - **Broadcast**: Wrappli ⋮ → Broadcast to apps… sends a notification that appears under each created app's own icon (optional ntfy topic for Telegram / all phones)

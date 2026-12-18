@@ -1330,7 +1330,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         }
     }
 
-    /** Builds the APK and opens the system share sheet. */
+    /** Builds the APK and opens the system share sheet (APK + a short caption). */
     fun shareApk() {
         val e = edit ?: return
         val record = exportRecord(e) ?: return
@@ -1341,19 +1341,20 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
                 val built = withContext(Dispatchers.IO) {
                     AppFactory.export(ctx, record, e.iconPng)
                 }
-                // A short file name for the share sheet; package ids are long and some apps refuse them.
-                val shareName = record.label.replace(Regex("[^A-Za-z0-9._-]"), "_").trim('_').ifEmpty { "app" }.take(40) + ".apk"
+                val shareName = ShareExport.baseName(record.label) + ".apk"
                 val file = withContext(Dispatchers.IO) {
                     val named = java.io.File(built.parentFile, shareName)
                     if (named.absolutePath != built.absolutePath) built.copyTo(named, overwrite = true)
                     named
                 }
                 val uri = ExportFileProvider.uriFor(ctx, file)
+                val caption = ShareExport.shareCaption(ctx, record.label, record.startUrl)
                 // ClipData is required so apps opened from the chooser keep read permission to the URI.
                 val send = Intent(Intent.ACTION_SEND).apply {
                     type = "application/vnd.android.package-archive"
                     putExtra(Intent.EXTRA_STREAM, uri)
                     putExtra(Intent.EXTRA_SUBJECT, shareName)
+                    putExtra(Intent.EXTRA_TEXT, caption)
                     clipData = android.content.ClipData.newUri(ctx.contentResolver, shareName, uri)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }

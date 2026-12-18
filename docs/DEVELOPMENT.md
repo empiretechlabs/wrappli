@@ -6,7 +6,7 @@ How the project is put together and how to build it. For what the app does, see 
 ## The idea
 
 Every website becomes its own APK with its own package name, and so its own Linux user ID. The
-APK is not compiled on the phone: a small prebuilt template app is copied, patched, signed and
+APK is not compiled on the phone: a prebuilt template app is copied, patched, signed and
 installed by the manager.
 
 ## Modules
