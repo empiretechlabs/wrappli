@@ -4,7 +4,6 @@ import net.wzmn.wrappli.webmanifest.PlainHttp
 import net.wzmn.wrappli.webmanifest.LinkHandler
 import android.content.Context
 import android.content.pm.PackageManager
-import net.wzmn.wrappli.apkengine.AabEngine
 import net.wzmn.wrappli.apkengine.ApkEngine
 import net.wzmn.wrappli.apkengine.ShellSpec
 import net.wzmn.wrappli.webmanifest.CssColor
@@ -62,11 +61,8 @@ object AppFactory {
         return out
     }
 
-    /** Build format for [export]: installable APK, or an App Bundle for store upload. */
-    enum class ExportFormat { APK, AAB }
-
-    /** Builds [record] as an APK or AAB into the cache (for Save / Share in App details). */
-    fun export(context: Context, record: AppRecord, iconPng: ByteArray?, format: ExportFormat): File {
+    /** Builds [record] as an installable APK into the cache (for Save / Share in App details). */
+    fun export(context: Context, record: AppRecord, iconPng: ByteArray?): File {
         val dir = File(context.cacheDir, "export").apply { mkdirs() }
         val template = File(dir, TEMPLATE_ASSET)
         context.assets.open(TEMPLATE_ASSET).use { input -> template.outputStream().use { input.copyTo(it) } }
@@ -82,24 +78,9 @@ object AppFactory {
             cleartext = record.plainHttp != PlainHttp.OFF,
             icon = iconPng?.let { Icons.launcherIcon(it, record.iconMaskable, record.effectiveIconBackground, record.iconShape, record.iconBackground != null, record.iconScale, record.iconCutout, record.iconTint, record.iconTintMode) },
         )
-        return when (format) {
-            ExportFormat.APK -> {
-                val out = File(dir, "${record.packageName}.apk")
-                ApkEngine.build(template, spec, key, out)
-                out
-            }
-            ExportFormat.AAB -> {
-                val unsigned = File(dir, "${record.packageName}.unsigned.apk")
-                val out = File(dir, "${record.packageName}.aab")
-                try {
-                    ApkEngine.writeUnsigned(template, spec, unsigned)
-                    AabEngine.build(unsigned, key, out)
-                } finally {
-                    unsigned.delete()
-                }
-                out
-            }
-        }
+        val out = File(dir, "${record.packageName}.apk")
+        ApkEngine.build(template, spec, key, out)
+        return out
     }
 
     /** The app's settings, as written into its `assets/wrapp.json`. */

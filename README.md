@@ -30,7 +30,7 @@ home-screen shortcut:
 - **VPN friendly**: VPN and firewall apps that work per app, such as RethinkDNS, can treat each site separately
 - **Icon editor**: your own picture, background, size, shape and color
 - **Package name**: set or change the app's Android id when creating an app, or later in Settings → App details
-- **Download**: save or share an app as an APK, or save it as an AAB for store upload
+- **Download**: save or share an app as an APK (installable on Android)
 - **Layout**: a header bar, a floating menu button or full screen
 - **Dark mode**: for each app, also on sites that don't have one
 - **Reader view**: only the article's text and pictures

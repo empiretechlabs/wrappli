@@ -1572,10 +1572,7 @@ internal fun EditScreen(c: ManagerController, e: EditState, onBack: () -> Unit) 
                 }
             }
             val saveApk = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/vnd.android.package-archive")) { uri ->
-                if (uri != null) c.exportApp(uri, AppFactory.ExportFormat.APK)
-            }
-            val saveAab = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
-                if (uri != null) c.exportApp(uri, AppFactory.ExportFormat.AAB)
+                if (uri != null) c.exportApp(uri)
             }
             val fileBase = e.label.trim().ifEmpty { r.label }.replace(Regex("""[^\w.\-]+"""), "_").ifEmpty { "app" }
             SettingsFrame(
@@ -1631,11 +1628,6 @@ internal fun EditScreen(c: ManagerController, e: EditState, onBack: () -> Unit) 
                     modifier = Modifier.fillMaxWidth(),
                     onClick = { saveApk.launch("$fileBase.apk") },
                 ) { Text(stringResource(R.string.main_save_apk)) }
-                OutlinedButton(
-                    enabled = !c.busy && e.label.isNotBlank() && net.wzmn.wrappli.apkengine.PackageNames.normalize(e.packageName) != null,
-                    modifier = Modifier.fillMaxWidth(),
-                    onClick = { saveAab.launch("$fileBase.aab") },
-                ) { Text(stringResource(R.string.main_save_aab)) }
                 OutlinedButton(
                     enabled = !c.busy && e.label.isNotBlank() && net.wzmn.wrappli.apkengine.PackageNames.normalize(e.packageName) != null,
                     modifier = Modifier.fillMaxWidth(),

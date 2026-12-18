@@ -132,9 +132,8 @@
     <string name="main_package_name_hint">com.example.app</string>
     <string name="main_download">Download</string>
     <string name="main_save_apk">Save APK…</string>
-    <string name="main_save_aab">Save AAB…</string>
     <string name="main_share_apk">Share APK…</string>
-    <string name="main_download_help">Build this app as a file you can keep or send. APK installs on Android; AAB is for store upload (Google Play and others).</string>
+    <string name="main_download_help">Build this app as an APK you can keep, send or install. Store upload (AAB) needs a desktop Android build, not a conversion of this file.</string>
     <string name="main_rename_package_title">Change the package name?</string>
     <string name="main_rename_package_text">Android treats a different package name as a different app. The one now on the phone is removed; its data and sign-ins are not moved. The new app is installed empty.</string>
     <string name="main_summary_notif_off">Off: sites cannot ask</string>

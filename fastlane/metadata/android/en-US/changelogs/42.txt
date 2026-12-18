@@ -1,0 +1,1 @@
+App details download is APK only. The earlier AAB export was not a real App Bundle (tools rejected it); use a desktop Android build for Play Store uploads.

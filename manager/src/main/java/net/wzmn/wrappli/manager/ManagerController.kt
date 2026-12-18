@@ -1290,10 +1290,8 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
 
     // ---- download / share the built app ----
 
-    /**
-     * Builds the app from the edit form (or the saved record) and writes the APK or AAB to [uri].
-     */
-    fun exportApp(uri: Uri, format: AppFactory.ExportFormat) {
+    /** Builds the app from the edit form (or the saved record) and writes the APK to [uri]. */
+    fun exportApp(uri: Uri) {
         val e = edit ?: return
         val record = exportRecord(e) ?: return
         busy = true
@@ -1301,7 +1299,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         scope.launch {
             message = try {
                 val file = withContext(Dispatchers.IO) {
-                    AppFactory.export(ctx, record, e.iconPng, format)
+                    AppFactory.export(ctx, record, e.iconPng)
                 }
                 withContext(Dispatchers.IO) {
                     ctx.contentResolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }
@@ -1325,7 +1323,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         scope.launch {
             try {
                 val built = withContext(Dispatchers.IO) {
-                    AppFactory.export(ctx, record, e.iconPng, AppFactory.ExportFormat.APK)
+                    AppFactory.export(ctx, record, e.iconPng)
                 }
                 // A short file name for the share sheet; package ids are long and some apps refuse them.
                 val shareName = record.label.replace(Regex("[^A-Za-z0-9._-]"), "_").trim('_').ifEmpty { "app" }.take(40) + ".apk"
@@ -1356,7 +1354,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         }
     }
 
-    /** A record that matches the edit form enough to build an APK/AAB for download. */
+    /** A record that matches the edit form enough to build an APK for download. */
     private fun exportRecord(e: EditState): AppRecord? {
         val r = e.record
         val start = UrlInput.normalize(e.startUrl, e.plainHttp) ?: run { message = ctx.getString(R.string.core_enter_address); return null }
