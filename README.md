@@ -31,8 +31,8 @@ home-screen shortcut:
 - **Icon editor**: your own picture, background, size, shape and color
 - **Package name**: set or change the app's Android id when creating an app, or later in Settings → App details
 - **Download**: save or share an app as an APK (installable on Android)
-- **Session cookies**: paste your own sign-in cookies from each app's ⋮ menu (or Wrappli → Advanced); Desktop site is in that menu too (PC-like Windows Chrome identity)
-- **Watch outside**: for Netflix-style DRM video, ⋮ → Watch outside… opens the site's app or browser (in-app WebView cannot play those titles)
+- **Session cookies**: paste your own sign-in cookies from each app's ⋮ menu (or Wrappli → Advanced)
+- **Desktop site**: PC-like Windows Chrome identity and ~1280px layout (⋮ menu). Does not unlock DRM video — Netflix-style streams still need the official app
 - **Layout**: a header bar, a floating menu button or full screen
 - **Dark mode**: for each app, also on sites that don't have one
 - **Reader view**: only the article's text and pictures

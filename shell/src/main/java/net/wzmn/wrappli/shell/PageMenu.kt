@@ -29,9 +29,6 @@ object PageMenu {
     /** Paste session cookies: opens a dialog (not an on/off). */
     val SESSION_COOKIES = Item(R.string.session_cookies, R.drawable.ic_cookie, R.string.menu_session_cookies)
 
-    /** Hand off to the site's app or Chrome when protected video cannot play in-app. */
-    val WATCH_OUTSIDE = Item(R.string.watch_outside, R.drawable.ic_play_circle, R.string.menu_watch_outside)
-
     /** The list under the row; null is a divider. */
     val ITEMS: List<Item?> = listOf(
         SHARE,
@@ -41,7 +38,6 @@ object PageMenu {
         null,
         Item(R.string.site_permissions, R.drawable.ic_lock, R.string.menu_site_permissions),
         SESSION_COOKIES,
-        WATCH_OUTSIDE,
         Item(R.string.app_settings, R.drawable.ic_settings),
     )
 

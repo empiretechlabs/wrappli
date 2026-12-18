@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="session_note_58">Session cookies and Desktop site are in the app\'s ⋮ menu. Desktop only changes the layout — Netflix-style protected video still needs the site\'s own app (use ⋮ → Watch outside…).</string>
+    <string name="session_note_58">Session cookies and Desktop site are in the app\'s ⋮ menu. Desktop lays the page out like a PC browser; Netflix-style protected video still needs the official app.</string>
     <string name="session_cookies">Session cookies</string>
     <string name="session_cookies_help">Paste cookies from your browser for this site (Cookie header, one name=value per line, or Cookie-Editor JSON). Also available in the app\'s ⋮ menu. Only your own session.</string>
     <string name="session_cookies_hint">name=value; …</string>

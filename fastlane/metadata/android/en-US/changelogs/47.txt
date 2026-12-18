@@ -1,0 +1,1 @@
+Removed Watch outside. Desktop site now uses a stronger PC layout (~1280px) plus Windows Chrome identity. Protected Netflix-style video still cannot play inside WebView apps.
