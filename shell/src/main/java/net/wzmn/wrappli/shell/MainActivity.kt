@@ -985,8 +985,11 @@ open class MainActivity : Activity() {
                     view.post { view.loadUrl(secure) }
                 }
                 "mailto", "tel", "sms", "geo" -> openExternally(url)
-                // A site sending to its own Android app: its web fallback, here.
-                "intent" -> IntentLinks.fallback(url)?.let { view.post { view.loadUrl(it) } }
+                // Netflix "Open App" etc.: launch that app when installed; else Play Store / fallback.
+                "intent" -> {
+                    if (request.hasGesture() && IntentLinks.open(this@MainActivity, url)) { /* opened */ }
+                    else IntentLinks.fallback(url)?.let { view.post { view.loadUrl(it) } }
+                }
                 CLOSE_SCHEME -> finish()
                 // Another app's kind of link, when tapped (AppLinks); file:, content:, javascript:… never.
                 else -> if (AppLinks.mayOpen(url, request.hasGesture())) openExternally(url)

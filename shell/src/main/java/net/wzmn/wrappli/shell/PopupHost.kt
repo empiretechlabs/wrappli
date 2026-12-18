@@ -167,7 +167,13 @@ class PopupHost(
                     true
                 }
                 "mailto", "tel", "sms", "geo" -> { openExternally(url); true }
-                "intent" -> { IntentLinks.fallback(url)?.let { view.post { view.loadUrl(it) } }; true }
+                "intent" -> {
+                    if (tapped && IntentLinks.open(activity, url)) true
+                    else {
+                        IntentLinks.fallback(url)?.let { view.post { view.loadUrl(it) } }
+                        true
+                    }
+                }
                 else -> { if (AppLinks.mayOpen(url, tapped)) openExternally(url); true }
             }
         }

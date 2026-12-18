@@ -1,0 +1,1 @@
+Open App links (Netflix and similar) now launch the real app when it is installed, instead of only going to the Play Store.
