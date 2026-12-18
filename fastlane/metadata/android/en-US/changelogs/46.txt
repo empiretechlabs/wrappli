@@ -1,0 +1,1 @@
+Desktop site now presents as Chrome on Windows (PC-like). Protected video still cannot play inside the app — use ⋮ → Watch outside… to open Netflix (or the browser) and actually watch.

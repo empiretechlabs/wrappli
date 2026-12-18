@@ -53,19 +53,23 @@ object Identity {
         try {
             val current = WebSettingsCompat.getUserAgentMetadata(w.settings)
             val brands = listOf(
+                UserAgentMetadata.BrandVersion.Builder().setBrand("Google Chrome").setMajorVersion(major).setFullVersion("$major.0.0.0").build(),
                 UserAgentMetadata.BrandVersion.Builder().setBrand("Chromium").setMajorVersion(major).setFullVersion("$major.0.0.0").build(),
-                UserAgentMetadata.BrandVersion.Builder().setBrand("Not A(Brand").setMajorVersion("24").setFullVersion("24.0.0.0").build(),
+                UserAgentMetadata.BrandVersion.Builder().setBrand("Not_A Brand").setMajorVersion("8").setFullVersion("8.0.0.0").build(),
             )
-            WebSettingsCompat.setUserAgentMetadata(
-                w.settings,
-                UserAgentMetadata.Builder(current)
-                    .setBrandVersionList(brands)
-                    .setFullVersion("$major.0.0.0")
-                    .setModel("")
-                    .setMobile(!desktop)
-                    .setPlatform(if (desktop) "Linux" else "Android")
-                    .build(),
-            )
+            // Desktop: look like Chrome on Windows (same as a PC browser), not Linux/Android.
+            val meta = UserAgentMetadata.Builder(current)
+                .setBrandVersionList(brands)
+                .setFullVersion("$major.0.0.0")
+                .setModel("")
+                .setMobile(!desktop)
+            if (desktop) {
+                meta.setPlatform("Windows").setPlatformVersion("15.0.0")
+                    .setArchitecture("x86").setBitness(64).setWow64(false)
+            } else {
+                meta.setPlatform("Android")
+            }
+            WebSettingsCompat.setUserAgentMetadata(w.settings, meta.build())
         } catch (_: Exception) {
             // Older WebView: only the user agent string changes.
         }

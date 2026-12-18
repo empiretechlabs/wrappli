@@ -627,6 +627,17 @@ open class MainActivity : Activity() {
             R.string.find_in_page -> find.open(popups.webView ?: web)
             R.string.reader_view -> { readerInPopup = popups.webView != null; autoReader.openedByHand(); Reader.open(this, popups.webView ?: web, REQUEST_READER) }
             R.string.session_cookies -> showSessionCookies()
+            R.string.watch_outside -> watchOutside()
+        }
+    }
+
+    /** Hand off the current page for protected video (Netflix app or browser). */
+    private fun watchOutside() {
+        val url = currentUrl()?.let(Uri::parse) ?: config.startUrl
+        if (!WatchOutside.open(this, url)) {
+            android.widget.Toast.makeText(this, R.string.watch_outside_failed, android.widget.Toast.LENGTH_SHORT).show()
+        } else {
+            android.widget.Toast.makeText(this, R.string.watch_outside_toast, android.widget.Toast.LENGTH_SHORT).show()
         }
     }
 
@@ -883,7 +894,8 @@ open class MainActivity : Activity() {
             // New windows open in PopupHost; scripts may open one only from a tap.
             setSupportMultipleWindows(true)
             javaScriptCanOpenWindowsAutomatically = false
-            mediaPlaybackRequiresUserGesture = true
+            // Desktop: allow media without an extra tap, as a PC browser does after load.
+            mediaPlaybackRequiresUserGesture = !config.desktop
         }
         applyDesktop(w)
     }
@@ -912,12 +924,12 @@ open class MainActivity : Activity() {
     }
 
     /**
-     * Chrome on Linux, with the WebView's own Chrome version (sites check it). Not hidden: touch
-     * support and the screen size, which some sites also look at.
+     * Chrome on Windows, with the WebView's own Chrome version (sites check it). Matches a PC
+     * browser more closely than Linux; touch and screen size are still the phone's.
      */
     private fun desktopUserAgent(default: String): String {
         val chrome = Regex("""Chrome/([\d.]+)""").find(default)?.groupValues?.get(1)?.substringBefore('.') ?: "143"
-        return "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$chrome.0.0.0 Safari/537.36"
+        return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$chrome.0.0.0 Safari/537.36"
     }
 
     private inner class ShellClient : WebViewClient() {
@@ -967,6 +979,8 @@ open class MainActivity : Activity() {
                     }
                     // This site signs in with another site's account: through that site's app, if there is one.
                     if (isOwnSignIn(url)) return signInElsewhere(url, request.hasGesture())
+                    // Netflix-style watch links: offer the real app once (Desktop UA cannot unlock DRM here).
+                    if (request.hasGesture() && WatchOutside.maybeAsk(this@MainActivity, url) { view.loadUrl(url.toString()) }) return true
                     // A tapped link to another site that an app on the phone opens: ask (OtherApps).
                     if (!request.hasGesture() || leavesForOwn(url)) return false
                     return otherApps.handle(url, pageHost, stay = { view.loadUrl(url.toString()) })

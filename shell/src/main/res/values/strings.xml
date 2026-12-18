@@ -13,6 +13,16 @@
     <string name="session_cookies_hint">name=value; …</string>
     <string name="session_cookies_apply">Apply</string>
     <string name="session_cookies_clear">Clear</string>
+    <string name="menu_watch_outside">Watch outside…</string>
+    <string name="watch_outside">Watch outside</string>
+    <string name="watch_outside_title_app">Watch in %1$s?</string>
+    <string name="watch_outside_title_browser">Watch in the browser?</string>
+    <string name="watch_outside_message">Desktop site only changes the layout. Protected video (Netflix and similar) needs stronger DRM than this app\'s browser engine has, so titles often will not play here.\n\nOpen the site\'s app or Chrome to watch properly.</string>
+    <string name="watch_outside_open_app">Open app</string>
+    <string name="watch_outside_open_browser">Open browser</string>
+    <string name="watch_outside_stay">Stay here</string>
+    <string name="watch_outside_failed">Nothing on this phone can open that page.</string>
+    <string name="watch_outside_toast">Opened outside for video</string>
     <string name="share_to">Share to %1$s</string>
     <string name="link_copied">Link copied</string>
     <string name="download_started">Downloading %1$s…</string>
