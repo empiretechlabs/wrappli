@@ -151,6 +151,7 @@ class MainActivity : ComponentActivity() {
         controller = ManagerController(applicationContext, lifecycleScope)
         runCatching { AdBlock.clearIdleSwitches(applicationContext) }
         runCatching { SelfUpdate.schedule(applicationContext); SelfUpdate.load(applicationContext) }
+        runCatching { BroadcastRemote.schedule(applicationContext) }
         handleShare(intent)
         setContent {
             val context = LocalContext.current
@@ -160,7 +161,9 @@ class MainActivity : ComponentActivity() {
                     LaunchedEffect(Unit) { Installer.events.collect(controller::onInstallEvent) }
                     val draft = controller.draft
                     val edit = controller.edit
-                    if (controller.showNotifications) {
+                    if (controller.showBroadcast) {
+                        BroadcastScreen { controller.showBroadcast = false }
+                    } else if (controller.showNotifications) {
                         NotificationsScreen(controller) { controller.showNotifications = false }
                     } else if (controller.showUpdates) {
                         SelfUpdateScreen { controller.showUpdates = false }
@@ -360,6 +363,8 @@ private fun HomeScreen(c: ManagerController) {
                                     enabled = !c.busy, onClick = { menu = false; openFrom.launch(arrayOf("*/*")) })
                                 DropdownMenuItem(text = { Text(stringResource(R.string.main_menu_notifications)) }, leadingIcon = { Icon(UiIcons.Bell, null) },
                                     onClick = { menu = false; c.showNotifications = true })
+                                DropdownMenuItem(text = { Text(stringResource(R.string.bcast_menu)) }, leadingIcon = { Icon(UiIcons.Share, null) },
+                                    onClick = { menu = false; c.showBroadcast = true })
                                 DropdownMenuItem(text = { Text(stringResource(R.string.main_menu_ad_blocking)) }, leadingIcon = { Icon(UiIcons.Shield, null) },
                                     onClick = { menu = false; c.showAdBlock = true })
                                 DropdownMenuItem(text = { Text(stringResource(R.string.oal_menu)) }, leadingIcon = { Icon(UiIcons.Link, null) },

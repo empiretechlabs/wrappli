@@ -40,6 +40,8 @@ class ShellLinkProvider : ContentProvider() {
             "setSetting" -> setSetting(ctx, record, extras)
             // Settings that need no new APK, after Wrappli told the app they changed.
             "config" -> Bundle().apply { putString("config", AppFactory.liveConfig(ctx, record)) }
+            // Admin broadcast: app posts it under its own icon (EmpireBroadcast).
+            "empireBroadcast" -> EmpireBroadcast.bundle(ctx)
             "prepareUpdate" -> prepareUpdate(ctx, record, extras?.getString("url"))
             "ignore" -> ignore(ctx, record)
             "adblock" -> adBlock(ctx)

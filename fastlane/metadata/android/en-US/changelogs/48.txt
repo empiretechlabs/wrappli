@@ -1,0 +1,1 @@
+Broadcast to apps: send a message from Wrappli ⋮ and each installed app shows it under its own icon. Optional ntfy topic for Telegram/remote delivery to every phone.

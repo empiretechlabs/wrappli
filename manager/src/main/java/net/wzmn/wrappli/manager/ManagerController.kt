@@ -259,6 +259,8 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
     var showAdBlock by mutableStateOf(false)
     var showOtherApps by mutableStateOf(false)
     var showUpdates by mutableStateOf(false)
+    /** Admin broadcast screen: message shown under each created app's icon. */
+    var showBroadcast by mutableStateOf(false)
     /** A shared link an existing app can open: asks which (or a new app). */
     var sharedLink by mutableStateOf<SharedLink?>(null)
         private set

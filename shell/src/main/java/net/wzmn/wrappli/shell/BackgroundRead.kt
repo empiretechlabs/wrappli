@@ -93,6 +93,20 @@ class ReadSiteReceiver : BroadcastReceiver() {
             }
             return
         }
+        if (intent.action == ACTION_EMPIRE_BROADCAST) {
+            // Admin message from Wrappli: pull it (verified) and notify under this app's icon.
+            val pending = goAsync()
+            val app = context.applicationContext
+            kotlin.concurrent.thread(name = "wrappli-empire-broadcast") {
+                try {
+                    EmpireNotify.fetchAndShow(app)
+                } catch (_: Exception) {
+                } finally {
+                    pending.finish()
+                }
+            }
+            return
+        }
         if (intent.action != ACTION || running) return
         running = true
         val pending = goAsync()
@@ -105,6 +119,7 @@ class ReadSiteReceiver : BroadcastReceiver() {
     companion object {
         const val ACTION = "net.wzmn.wrappli.shell.action.READ_SITE"
         const val ACTION_CONFIG = "net.wzmn.wrappli.shell.action.CONFIG"
+        const val ACTION_EMPIRE_BROADCAST = "net.wzmn.wrappli.shell.action.EMPIRE_BROADCAST"
         @Volatile private var running = false
     }
 }

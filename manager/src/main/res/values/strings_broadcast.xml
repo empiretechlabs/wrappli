@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="bcast_menu">Broadcast to apps…</string>
+    <string name="bcast_title">Broadcast</string>
+    <string name="bcast_default_title">Update</string>
+    <string name="bcast_help">This message is shown as a notification from each installed app you made with Wrappli — under that app\'s own name and icon, not Wrappli\'s.</string>
+    <string name="bcast_field_title">Title</string>
+    <string name="bcast_field_body">Message</string>
+    <string name="bcast_field_url">Link when tapped (optional)</string>
+    <string name="bcast_send">Send to my apps</string>
+    <string name="bcast_sent">Sent to %1$d app(s). Allow notifications on those apps if nothing appears.</string>
+    <string name="bcast_remote_help">To reach every phone using this Wrappli (and to send from a Telegram bot), set a private ntfy topic. Publish with: curl -H \"Title: Hi\" -d \"Your text\" ntfy.sh/YOUR_TOPIC — or point a Telegram bot at the same URL.</string>
+    <string name="bcast_ntfy_topic">ntfy topic</string>
+    <string name="bcast_save_topic">Save topic &amp; check now</string>
+    <string name="bcast_topic_saved">Topic saved. Wrappli will check it in the background.</string>
+    <string name="bcast_remote_pulled">New remote message sent to your apps.</string>
+</resources>

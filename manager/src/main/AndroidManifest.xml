@@ -124,6 +124,8 @@
         <receiver android:name=".InstallReceiver" android:exported="false" />
         <!-- The daily look for a new Wrappli version (can be turned off). -->
         <service android:name=".SelfUpdateJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- Polls ntfy for admin broadcasts, then fans out to each created app's icon. -->
+        <service android:name=".BroadcastRemoteJob" android:exported="false" android:permission="android.permission.BIND_JOB_SERVICE" />
 
         <!-- Push notifications for the apps' sites: a UnifiedPush distributor for our own apps
              only (callers checked in code), one connection to Mozilla's push server. -->
