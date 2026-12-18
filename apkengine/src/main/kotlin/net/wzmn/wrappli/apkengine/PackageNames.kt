@@ -18,9 +18,25 @@ object PackageNames {
     /** 223 (Android's limit) - "net.wzmn.wrappli." - ".h<hash>" - ".c99", with room to spare. */
     private const val MAX_READABLE = 180
     private const val BASE32 = "abcdefghijklmnopqrstuvwxyz234567"
+    /** Android's package-name rules: segments of letters, digits and `_`, each starting with a letter. */
+    private val VALID = Regex("""^[a-zA-Z][a-zA-Z0-9_]*(\.[a-zA-Z][a-zA-Z0-9_]*)+$""")
 
     /** A generated app: this form, or the earlier `<base>.w.h<10 characters>`. */
     private val APP = Regex("""^${Regex.escape(BASE)}\.(w\.h[a-z2-7]{10}|([a-z][a-z0-9_]*\.)+h[a-z2-7]{$HASH_CHARS})(\.c\d+)?$""")
+
+    /**
+     * Whether [pkg] is a legal Android application id (and not Wrappli itself). Custom names
+     * chosen in App details must pass this; generated names already do.
+     */
+    fun isValid(pkg: String): Boolean {
+        val name = pkg.trim()
+        if (name.length !in 3..223) return false
+        if (name == BASE || name.startsWith("$BASE.debug") || name == "$BASE.template") return false
+        return VALID.matches(name)
+    }
+
+    /** Trimmed package name for storage and the APK; empty if [pkg] is not [isValid]. */
+    fun normalize(pkg: String): String? = pkg.trim().takeIf(::isValid)
 
     /**
      * @param host the site's host name, as typed or from a URL.

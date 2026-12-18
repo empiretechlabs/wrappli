@@ -62,4 +62,13 @@ class PackageNamesTest {
     @Test fun internationalHost() {
         assertEquals(PackageNames.forHost("xn--bcher-kva.example"), PackageNames.forHost("bücher.example"))
     }
+
+    @Test fun customPackageNames() {
+        assertTrue(PackageNames.isValid("com.example.myapp"))
+        assertTrue(PackageNames.isValid("Com.Example.App2"))
+        assertEquals("com.example.myapp", PackageNames.normalize("  com.example.myapp  "))
+        for (bad in listOf("", "app", "com", "1com.app", "com..app", "net.wzmn.wrappli", "net.wzmn.wrappli.template", "a".repeat(224)))
+            assertTrue(bad, !PackageNames.isValid(bad))
+        assertTrue(PackageNames.isValid(PackageNames.forHost("example.org")))
+    }
 }

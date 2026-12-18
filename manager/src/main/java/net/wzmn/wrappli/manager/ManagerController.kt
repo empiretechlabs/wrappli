@@ -158,6 +158,8 @@ class EditState(record0: AppRecord, icon: ByteArray?, val copiedFrom: String? = 
     var record by mutableStateOf(record0)
     val isNewCopy: Boolean get() = copiedFrom != null
     var label by mutableStateOf(record.label)
+    /** Android application id; changing it installs a new app (the old one's data is not kept). */
+    var packageName by mutableStateOf(record.packageName)
     var startUrl by mutableStateOf(record.startUrl)
     var themeHex by mutableStateOf(record.themeColor?.let(CssColor::toHex).orEmpty())
     var iconPng by mutableStateOf(icon)
@@ -795,6 +797,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
     private fun settled(e: EditState, saved: AppRecord) {
         e.record = saved
         e.label = saved.label
+        e.packageName = saved.packageName
         e.startUrl = saved.startUrl
         e.iconChanged = false
         e.reset = e.reset.filter { it == Field.COLOR }.toSet()
@@ -808,6 +811,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
     fun discardDetails(e: EditState) {
         val r = e.record
         e.label = r.label
+        e.packageName = r.packageName
         e.startUrl = r.startUrl
         e.iconPng = AppStore.icon(ctx, r.packageName)
         e.iconChanged = false
@@ -856,6 +860,11 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         val e = edit ?: return
         val r = e.record
         val start = UrlInput.normalize(e.startUrl, e.plainHttp) ?: run { message = ctx.getString(R.string.core_enter_address); return }
+        val pkg = PackageNames.normalize(e.packageName) ?: run { message = ctx.getString(R.string.core_bad_package); return }
+        if (pkg != r.packageName) {
+            val taken = AppStore.get(ctx, pkg) != null || isInstalled(pkg)
+            if (taken) { message = ctx.getString(R.string.core_package_taken); return }
+        }
         val theme = CssColor.parse(e.themeHex)
         val oldStart = Uri.parse(r.startUrl)
         // Keep the scope while the new address stays inside it; otherwise the whole new site.
@@ -868,6 +877,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             if (e.iconMaskable != r.iconMaskable) add(Field.ICON)
         }
         val record = r.copy(
+            packageName = pkg,
             label = e.label.trim().ifEmpty { r.label },
             startUrl = start.toString(),
             // Another site: the old one's other addresses are not its own.
@@ -923,21 +933,30 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             userHosts = e.userHosts,
             // Another site: the old one's addresses are not its own.
             siteHosts = if (start.host.equals(oldStart.host, true)) e.siteHosts else emptyList(),
-            versionCode = r.versionCode + 1,
+            versionCode = if (pkg != r.packageName) 1 else r.versionCode + 1,
             overrides = overrides,
             site = e.site,
             backgroundColor = e.siteBackground,
             needsMetadata = e.askApp || (e.record.needsMetadata && e.newSiteIcon == null),
             updatedAt = System.currentTimeMillis(),
         )
-        val rebuild = needsNewApk(e, record)
+        val renamed = pkg != r.packageName
+        val rebuild = renamed || needsNewApk(e, record)
         if (rebuild && !ensureInstallPermission()) return
         // The settings screen stays open (with the install's progress); a new copy is done with it.
         if (e.isNewCopy) edit = null
         // A copy keeps the original's site icon too, for "Reset to site".
         // Notifications turned off for this app: its subscription ends now (the app forgets it on its next start).
-        if ("notifications" in record.blockedPermissions) MozillaPush.forgetApp(ctx, record.packageName)
+        if ("notifications" in record.blockedPermissions) MozillaPush.forgetApp(ctx, r.packageName)
         val siteIcon = e.newSiteIcon ?: e.copiedFrom?.let { AppStore.siteIcon(ctx, it) }
+        if (renamed && !e.isNewCopy) {
+            // New application id: move Wrappli's files, then remove the old app from the phone.
+            AppStore.relocate(ctx, r.packageName, record, e.iconPng, siteIcon)
+            if (isInstalled(r.packageName)) Installer.uninstall(ctx, r.packageName)
+            if (returnTo?.first == r.packageName) returnTo = pkg to returnTo?.second
+            buildAndInstall(record, e.iconPng, siteIconPng = siteIcon)
+            return
+        }
         if (rebuild) {
             buildAndInstall(record, e.iconPng, siteIconPng = siteIcon)
             return
@@ -948,10 +967,10 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         sendSettings(record.packageName)
         settled(e, saved)
         message = ctx.getString(R.string.core_saved)
-        returnTo?.takeIf { it.first == record.packageName }?.let { (pkg, _) ->
+        returnTo?.takeIf { it.first == record.packageName }?.let { (pkgName, _) ->
             returnTo = null
             // Back to the app as it was; it makes its screen again with the new settings.
-            ctx.packageManager.getLaunchIntentForPackage(pkg)?.let { ctx.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+            ctx.packageManager.getLaunchIntentForPackage(pkgName)?.let { ctx.startActivity(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
         }
         refresh()
     }
@@ -965,6 +984,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
     private fun needsNewApk(e: EditState, record: AppRecord): Boolean {
         val r = e.record
         if (e.isNewCopy || installedVersionCode(r.packageName) == 0L) return true
+        if (record.packageName != r.packageName) return true
         if (r.templateVersion != AppFactory.templateVersion(ctx)) return true
         if (record.label != r.label || record.plainHttp != r.plainHttp || record.linkHandlers != r.linkHandlers || record.filterHosts != r.filterHosts) return true
         if (!Uri.parse(record.startUrl).host.equals(Uri.parse(r.startUrl).host, ignoreCase = true)) return true
@@ -1241,6 +1261,87 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         ctx.packageManager.getPackageInfo(pkg, 0).longVersionCode
     } catch (_: PackageManager.NameNotFoundException) {
         0
+    }
+
+    // ---- download / share the built app ----
+
+    /**
+     * Builds the app from the edit form (or the saved record) and writes the APK or AAB to [uri].
+     */
+    fun exportApp(uri: Uri, format: AppFactory.ExportFormat) {
+        val e = edit ?: return
+        val record = exportRecord(e) ?: return
+        busy = true
+        message = ctx.getString(R.string.core_building, record.label, "").trim()
+        scope.launch {
+            message = try {
+                val file = withContext(Dispatchers.IO) {
+                    AppFactory.export(ctx, record, e.iconPng, format)
+                }
+                withContext(Dispatchers.IO) {
+                    ctx.contentResolver.openOutputStream(uri)?.use { out -> file.inputStream().use { it.copyTo(out) } }
+                        ?: error("could not write")
+                }
+                ctx.getString(R.string.core_export_saved)
+            } catch (ex: Exception) {
+                ctx.getString(R.string.core_failed_detail, ex.javaClass.simpleName, ex.message)
+            }
+            busy = false
+            lastError = message.takeIf { it.startsWith("Failed") }
+        }
+    }
+
+    /** Builds the APK and opens the system share sheet. */
+    fun shareApk() {
+        val e = edit ?: return
+        val record = exportRecord(e) ?: return
+        busy = true
+        message = ctx.getString(R.string.core_building, record.label, "").trim()
+        scope.launch {
+            try {
+                val file = withContext(Dispatchers.IO) {
+                    AppFactory.export(ctx, record, e.iconPng, AppFactory.ExportFormat.APK)
+                }
+                val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", file)
+                val send = Intent(Intent.ACTION_SEND)
+                    .setType("application/vnd.android.package-archive")
+                    .putExtra(Intent.EXTRA_STREAM, uri)
+                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                ctx.startActivity(Intent.createChooser(send, ctx.getString(R.string.main_share_apk)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                message = ""
+            } catch (ex: Exception) {
+                message = ctx.getString(R.string.core_failed_detail, ex.javaClass.simpleName, ex.message)
+                lastError = message
+            }
+            busy = false
+        }
+    }
+
+    /** A record that matches the edit form enough to build an APK/AAB for download. */
+    private fun exportRecord(e: EditState): AppRecord? {
+        val r = e.record
+        val start = UrlInput.normalize(e.startUrl, e.plainHttp) ?: run { message = ctx.getString(R.string.core_enter_address); return null }
+        val pkg = PackageNames.normalize(e.packageName) ?: run { message = ctx.getString(R.string.core_bad_package); return null }
+        return r.copy(
+            packageName = pkg,
+            label = e.label.trim().ifEmpty { r.label },
+            startUrl = start.toString(),
+            themeColor = CssColor.parse(e.themeHex),
+            iconMaskable = e.iconMaskable,
+            iconBackground = CssColor.parse(e.iconBgHex),
+            iconShape = e.iconShape,
+            iconScale = e.iconScale,
+            iconCutout = e.iconCutout,
+            iconTint = CssColor.parse(e.iconTintHex),
+            iconTintMode = e.iconTintMode,
+            plainHttp = e.plainHttp,
+            linkHandlers = e.linkHandlers,
+            userHosts = e.userHosts,
+            siteHosts = e.siteHosts,
+            extraHosts = e.extraHosts,
+            versionCode = r.versionCode.coerceAtLeast(1),
+            backgroundColor = e.siteBackground,
+        )
     }
 
     // ---- backup ----

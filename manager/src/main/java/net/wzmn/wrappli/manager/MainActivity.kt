@@ -1528,17 +1528,32 @@ internal fun EditScreen(c: ManagerController, e: EditState, onBack: () -> Unit) 
         ) { page = SettingsPage.MAIN }
         SettingsPage.DETAILS -> {
             // What Android reads from the app itself: changed together, with "Save", and the app
-            // is built and installed again when needed (data and sign-ins kept).
-            val dirty = e.label.trim() != r.label || e.startUrl.trim() != r.startUrl || e.iconChanged || e.iconMaskable != r.iconMaskable ||
+            // is built and installed again when needed (data and sign-ins kept — except a package rename).
+            val dirty = e.label.trim() != r.label || e.packageName.trim() != r.packageName || e.startUrl.trim() != r.startUrl ||
+                e.iconChanged || e.iconMaskable != r.iconMaskable ||
                 CssColor.parse(e.iconBgHex) != r.iconBackground || e.iconShape != r.iconShape || e.iconScale != r.iconScale ||
                 e.iconCutout != r.iconCutout || CssColor.parse(e.iconTintHex) != r.iconTint || e.iconTintMode != r.iconTintMode ||
                 e.linkHandlers != r.linkHandlers || e.plainHttp != r.plainHttp || (e.reset - Field.COLOR).isNotEmpty() ||
                 e.askApp || e.newSiteIcon != null || e.site != r.site
             var confirmOrigin by remember { mutableStateOf(false) }
+            var confirmPackage by remember { mutableStateOf(false) }
             // Back without saving is a discard: asked first when something changed.
             var confirmLeave by remember { mutableStateOf(false) }
             val leave = { if (live && dirty) confirmLeave = true else page = SettingsPage.MAIN }
-            val save = { if (origin(e.startUrl.trim()) != origin(r.startUrl)) confirmOrigin = true else c.saveEdit() }
+            val save = {
+                when {
+                    e.packageName.trim() != r.packageName -> confirmPackage = true
+                    origin(e.startUrl.trim()) != origin(r.startUrl) -> confirmOrigin = true
+                    else -> c.saveEdit()
+                }
+            }
+            val saveApk = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/vnd.android.package-archive")) { uri ->
+                if (uri != null) c.exportApp(uri, AppFactory.ExportFormat.APK)
+            }
+            val saveAab = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+                if (uri != null) c.exportApp(uri, AppFactory.ExportFormat.AAB)
+            }
+            val fileBase = e.label.trim().ifEmpty { r.label }.replace(Regex("""[^\w.\-]+"""), "_").ifEmpty { "app" }
             SettingsFrame(
                 SettingsPage.DETAILS.title, onBack = leave,
                 note = if (live) stringResource(R.string.main_android_reads_note) else null,
@@ -1565,7 +1580,42 @@ internal fun EditScreen(c: ManagerController, e: EditState, onBack: () -> Unit) 
                         { Text(stringResource(R.string.main_another_site_hint)) }
                     } else null,
                 )
+                OutlinedTextField(
+                    value = e.packageName, onValueChange = { e.packageName = it },
+                    label = { Text(stringResource(R.string.main_package_name)) },
+                    placeholder = { Text(stringResource(R.string.main_package_name_hint)) },
+                    singleLine = true, modifier = Modifier.fillMaxWidth().remoteLeavesField(),
+                    keyboardOptions = remoteKeyboard(KeyboardOptions(keyboardType = KeyboardType.Ascii)),
+                    supportingText = { Text(stringResource(R.string.main_package_name_help)) },
+                    isError = e.packageName.isNotBlank() && net.wzmn.wrappli.apkengine.PackageNames.normalize(e.packageName) == null,
+                )
                 IconRow(e.preview) { page = SettingsPage.ICON }
+                SectionLabel(stringResource(R.string.main_download))
+                Text(stringResource(R.string.main_download_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                OutlinedButton(
+                    enabled = !c.busy && e.label.isNotBlank() && net.wzmn.wrappli.apkengine.PackageNames.normalize(e.packageName) != null,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { saveApk.launch("$fileBase.apk") },
+                ) { Text(stringResource(R.string.main_save_apk)) }
+                OutlinedButton(
+                    enabled = !c.busy && e.label.isNotBlank() && net.wzmn.wrappli.apkengine.PackageNames.normalize(e.packageName) != null,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { saveAab.launch("$fileBase.aab") },
+                ) { Text(stringResource(R.string.main_save_aab)) }
+                OutlinedButton(
+                    enabled = !c.busy && e.label.isNotBlank() && net.wzmn.wrappli.apkengine.PackageNames.normalize(e.packageName) != null,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = { c.shareApk() },
+                ) { Text(stringResource(R.string.main_share_apk)) }
+            }
+            if (confirmPackage) {
+                AlertDialog(
+                    onDismissRequest = { confirmPackage = false },
+                    title = { Text(stringResource(R.string.main_rename_package_title)) },
+                    text = { Text(stringResource(R.string.main_rename_package_text)) },
+                    confirmButton = { TextButton(onClick = { confirmPackage = false; c.saveEdit() }) { Text(stringResource(R.string.main_change)) } },
+                    dismissButton = { TextButton(onClick = { confirmPackage = false }) { Text(stringResource(R.string.main_cancel)) } },
+                )
             }
             if (confirmOrigin) {
                 AlertDialog(

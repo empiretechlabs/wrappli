@@ -98,7 +98,8 @@ class PushListenerService : Service() {
 
         /** A generated app signed with our key: only those may register. */
         fun isOurApp(ctx: Context, pkg: String?): Boolean {
-            if (pkg == null || !PackageNames.isApp(pkg)) return false
+            if (pkg == null) return false
+            if (!PackageNames.isApp(pkg) && AppStore.get(ctx, pkg) == null) return false
             val key = KeyRepository.existing(ctx) ?: return false
             val sha = MessageDigest.getInstance("SHA-256").digest(key.certificate.encoded)
             return ctx.packageManager.hasSigningCertificate(pkg, sha, PackageManager.CERT_INPUT_SHA256)

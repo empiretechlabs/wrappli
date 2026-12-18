@@ -292,6 +292,27 @@ object AppStore {
         runCatching { LegacyPushNames.update(ctx) }
     }
 
+    /**
+     * Moves an app's files to a new package name (App details rename). Writes [record] under the
+     * new name, copies icons and user scripts, then removes the old files.
+     */
+    @Synchronized fun relocate(ctx: Context, oldPkg: String, record: AppRecord, iconPng: ByteArray?, siteIconPng: ByteArray?) {
+        require(record.packageName != oldPkg) { "relocate needs a new package name" }
+        val scripts = userScripts(ctx, oldPkg)
+        val icon = iconPng ?: icon(ctx, oldPkg)
+        val site = siteIconPng ?: File(dir(ctx), "$oldPkg.site.png").takeIf { it.exists() }?.readBytes()
+        save(ctx, record, icon, site)
+        if (scripts.isNotEmpty()) saveUserScripts(ctx, record.packageName, scripts)
+        deletePending(ctx, oldPkg)
+        if (oldPkg != record.packageName) {
+            File(dir(ctx), "$oldPkg.json").delete()
+            File(dir(ctx), "$oldPkg.png").delete()
+            File(dir(ctx), "$oldPkg.site.png").delete()
+            File(dir(ctx), "$oldPkg$SCRIPTS").delete()
+        }
+        runCatching { LegacyPushNames.update(ctx) }
+    }
+
     @Synchronized fun savePending(ctx: Context, p: PendingUpdate, iconPng: ByteArray?) {
         val d = pendingDir(ctx)
         val iconFile = File(d, "${p.packageName}.png")
@@ -352,7 +373,7 @@ object AppStore {
     @Synchronized fun importFiles(ctx: Context, files: Map<String, ByteArray>): List<AppRecord> {
         val records = files.filterKeys { it.endsWith(".json") }.mapNotNull { (name, data) ->
             runCatching { fromJson(Json.parseObject(data.decodeToString())) }.getOrNull()
-                ?.takeIf { name == "${it.packageName}.json" && PackageNames.isApp(it.packageName) }
+                ?.takeIf { name == "${it.packageName}.json" && PackageNames.isValid(it.packageName) }
         }
         for (r in records) {
             for (suffix in listOf(".png", ".site.png", SCRIPTS)) {

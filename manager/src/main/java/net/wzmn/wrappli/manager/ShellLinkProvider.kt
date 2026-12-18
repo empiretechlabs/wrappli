@@ -283,7 +283,8 @@ class ShellLinkProvider : ContentProvider() {
     private fun verifiedCaller(): String? {
         val ctx = context ?: return null
         val pkg = callingPackage ?: return null
-        if (!PackageNames.isApp(pkg)) return null
+        // Generated form, or a custom package name from App details that Wrappli still knows.
+        if (!PackageNames.isApp(pkg) && AppStore.get(ctx, pkg) == null) return null
         val uid = Binder.getCallingUid()
         val pm = ctx.packageManager
         val token = Binder.clearCallingIdentity()

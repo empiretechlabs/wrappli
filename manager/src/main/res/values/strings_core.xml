@@ -2,6 +2,9 @@
 <resources>
     <!-- ManagerController: messages shown on the screens -->
     <string name="core_enter_address">Enter a web address.</string>
+    <string name="core_bad_package">Enter a valid package name (for example com.example.app).</string>
+    <string name="core_package_taken">That package name is already used by another app.</string>
+    <string name="core_export_saved">Saved.</string>
     <string name="core_app_not_in_list">That app is not in Wrappli\'s list.</string>
     <string name="core_app_not_in_wrappli">This app is not in Wrappli.</string>
     <string name="core_image_unreadable">That image could not be read.</string>
