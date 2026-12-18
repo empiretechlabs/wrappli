@@ -626,6 +626,20 @@ open class MainActivity : Activity() {
             // In the pop-up when one is open (its page), else the main page.
             R.string.find_in_page -> find.open(popups.webView ?: web)
             R.string.reader_view -> { readerInPopup = popups.webView != null; autoReader.openedByHand(); Reader.open(this, popups.webView ?: web, REQUEST_READER) }
+            R.string.session_cookies -> showSessionCookies()
+        }
+    }
+
+    /** Paste or clear session cookies from the ⋮ menu; applies at once and reloads. */
+    private fun showSessionCookies() {
+        val site = config.startUrl.toString()
+        val initial = SessionCookiesUi.raw(this) ?: config.sessionCookies
+        SessionCookiesUi.show(this, site, initial) { next ->
+            keepInWrappli("sessionCookies", next) {
+                config = ShellConfig.load(this)
+                applySessionCookies()
+                listOfNotNull(web, popups.webView).forEach { it.reload() }
+            }
         }
     }
 
@@ -719,15 +733,28 @@ open class MainActivity : Activity() {
     }
 
     private fun keepInWrappli(key: String, on: Boolean, then: () -> Unit = {}) {
+        keepInWrappli(Bundle().apply { putString("key", key); putBoolean("on", on) }, then)
+    }
+
+    /** String setting (session cookies): empty or null clears. Still runs [then] if Wrappli is absent. */
+    private fun keepInWrappli(key: String, value: String?, then: () -> Unit = {}) {
+        keepInWrappli(Bundle().apply {
+            putString("key", key)
+            putString("value", value.orEmpty())
+        }, then)
+    }
+
+    private fun keepInWrappli(extras: Bundle, then: () -> Unit = {}) {
         val app = applicationContext
         kotlin.concurrent.thread(name = "wrappli-setting") {
-            val live = link.call("setSetting", Bundle().apply { putString("key", key); putBoolean("on", on) })?.getString("config")
-                ?: return@thread
+            val live = link.call("setSetting", extras)?.getString("config")
             runOnUiThread {
                 if (isFinishing || isDestroyed) return@runOnUiThread
-                ShellConfig.storeLive(app, live)
-                config = ShellConfig.load(app)
-                refresh.isEnabled = pullAction() != ShellConfig.PULL_NONE
+                if (live != null) {
+                    ShellConfig.storeLive(app, live)
+                    config = ShellConfig.load(app)
+                    refresh.isEnabled = pullAction() != ShellConfig.PULL_NONE
+                }
                 then()
             }
         }
@@ -818,22 +845,21 @@ open class MainActivity : Activity() {
     }
 
     /**
-     * Puts cookies pasted in Wrappli into the WebView's jar before the first page load, so the
-     * site can open already signed in. Only the app's start site is targeted.
+     * Puts cookies pasted in this app's ⋮ menu (or earlier in Wrappli) into the WebView's jar
+     * before the first page load, so the site can open already signed in. Local paste is the
+     * source of truth so Clear in the menu sticks at once.
      */
     private fun applySessionCookies() {
-        val raw = config.sessionCookies ?: return
-        val rows = net.wzmn.wrappli.webmanifest.SessionCookies.parse(raw, config.startUrl.toString())
-        if (rows.isEmpty()) return
-        val cm = CookieManager.getInstance()
-        for (row in rows) cm.setCookie(row.url, row.setCookie)
-        cm.flush()
+        if (SessionCookiesUi.raw(this) == null) config.sessionCookies?.let { SessionCookiesUi.save(this, it) }
+        val raw = SessionCookiesUi.raw(this) ?: return
+        SessionCookiesUi.apply(raw, config.startUrl.toString(), web)
     }
 
     /** Same settings for the main page and for pop-up windows. */
     private fun applySettings(w: WebView) {
         // Session restore for sites that use cookies across subdomains (e.g. .netflix.com).
-        CookieManager.getInstance().setAcceptThirdPartyCookies(w, config.sessionCookies != null)
+        if (SessionCookiesUi.raw(this) == null) config.sessionCookies?.let { SessionCookiesUi.save(this, it) }
+        CookieManager.getInstance().setAcceptThirdPartyCookies(w, SessionCookiesUi.raw(this) != null)
         w.setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
             downloads.start(w, url, userAgent, contentDisposition, mimeType)
         }

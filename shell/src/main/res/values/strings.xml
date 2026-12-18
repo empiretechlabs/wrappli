@@ -7,6 +7,12 @@
     <string name="menu_share">Share…</string>
     <string name="menu_text_and_zoom">Text and zoom…</string>
     <string name="menu_site_permissions">Site permissions…</string>
+    <string name="menu_session_cookies">Session cookies…</string>
+    <string name="session_cookies">Session cookies</string>
+    <string name="session_cookies_help">Paste cookies from your browser for this site (Cookie header, name=value lines, or Cookie-Editor JSON). Only your own session.</string>
+    <string name="session_cookies_hint">name=value; …</string>
+    <string name="session_cookies_apply">Apply</string>
+    <string name="session_cookies_clear">Clear</string>
     <string name="share_to">Share to %1$s</string>
     <string name="link_copied">Link copied</string>
     <string name="download_started">Downloading %1$s…</string>

@@ -188,20 +188,28 @@ class ShellLinkProvider : ContentProvider() {
     }
 
     /**
-     * An on/off from the app's own menu (header bar, pulling down, ad blocking, desktop site): kept here like a
-     * change in the settings screen. Answers with the app's settings as they are now.
+     * A setting from the app's own menu (header bar, pulling down, ad blocking, desktop site,
+     * session cookies): kept here like a change in the settings screen. Answers with the app's
+     * settings as they are now. Booleans use `on`; strings use `value` (absent or empty clears).
      */
     private fun setSetting(ctx: Context, record: AppRecord, extras: Bundle?): Bundle? {
         val key = extras?.getString("key") ?: return null
-        if (!extras.containsKey("on")) return null
-        val on = extras.getBoolean("on")
-        val r = when (key) {
-            "headerShown" -> record.copy(headerShown = on)
-            "pullOn" -> record.copy(pullOn = on, pullAction = record.pullAction?.takeIf { it != PullAction.NONE } ?: PullAction.REFRESH)
-            "blockAds" -> record.copy(blockAds = on)
-            "desktop" -> record.copy(desktop = on)
-            "fullScreen" -> record.copy(fullScreen = on)
-            "tvLinks" -> record.copy(tvLinks = on)
+        val r = when {
+            extras.containsKey("on") -> {
+                val on = extras.getBoolean("on")
+                when (key) {
+                    "headerShown" -> record.copy(headerShown = on)
+                    "pullOn" -> record.copy(pullOn = on, pullAction = record.pullAction?.takeIf { it != PullAction.NONE } ?: PullAction.REFRESH)
+                    "blockAds" -> record.copy(blockAds = on)
+                    "desktop" -> record.copy(desktop = on)
+                    "fullScreen" -> record.copy(fullScreen = on)
+                    "tvLinks" -> record.copy(tvLinks = on)
+                    else -> return null
+                }
+            }
+            key == "sessionCookies" -> record.copy(
+                sessionCookies = net.wzmn.wrappli.webmanifest.SessionCookies.normalize(extras.getString("value")),
+            )
             else -> return null
         }.copy(updatedAt = System.currentTimeMillis())
         AppStore.save(ctx, r)

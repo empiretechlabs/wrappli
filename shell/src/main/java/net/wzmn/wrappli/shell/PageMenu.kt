@@ -26,6 +26,9 @@ object PageMenu {
     /** Share, with a quick button for the app last shared to (as Chromium browsers do). */
     val SHARE = Item(R.string.share_page, R.drawable.ic_share, R.string.menu_share)
 
+    /** Paste session cookies: opens a dialog (not an on/off). */
+    val SESSION_COOKIES = Item(R.string.session_cookies, R.drawable.ic_cookie, R.string.menu_session_cookies)
+
     /** The list under the row; null is a divider. */
     val ITEMS: List<Item?> = listOf(
         SHARE,
@@ -34,6 +37,7 @@ object PageMenu {
         Item(R.string.text_and_zoom, R.drawable.ic_text_size, R.string.menu_text_and_zoom),
         null,
         Item(R.string.site_permissions, R.drawable.ic_lock, R.string.menu_site_permissions),
+        SESSION_COOKIES,
         Item(R.string.app_settings, R.drawable.ic_settings),
     )
 
