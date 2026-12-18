@@ -1129,7 +1129,7 @@ private fun summary(page: SettingsPage, s: AppSettingsState): String = when (pag
     SettingsPage.MEDIA -> contents(stringResource(R.string.main_bg_play), stringResource(R.string.main_floating_video))
     SettingsPage.PRIVACY -> contents(stringResource(R.string.main_site_permissions), stringResource(R.string.main_ads), stringResource(R.string.lock_section))
     SettingsPage.NOTIFICATIONS -> stringResource(if ("notifications" in s.blockedPermissions) R.string.main_summary_notif_off else R.string.main_summary_notif_on)
-    SettingsPage.ADVANCED -> stringResource(R.string.main_summary_advanced)
+    SettingsPage.ADVANCED -> contents(stringResource(R.string.main_user_agent), stringResource(R.string.session_cookies))
     else -> ""
 }
 
@@ -1288,6 +1288,12 @@ private fun SettingsGroup(
             if (!forNewApp) Gated(g, "desktop", stringResource(R.string.main_desktop_site)) { DesktopSwitch(s.desktop) { s.desktop = it; changed("desktop") } }
             Gated(g, "userAgentMode", stringResource(R.string.main_user_agent)) {
                 UserAgentChoice(s.userAgentMode, s.userAgentCustom, { s.userAgentMode = it; changed("userAgentMode") }, { s.userAgentCustom = it; changed("userAgentCustom") })
+            }
+            Gated(g, "sessionCookies", stringResource(R.string.session_cookies)) {
+                SessionCookiesField(s.sessionCookies, startUrlHint = "https://${host ?: "example.com"}/") { v ->
+                    s.sessionCookies = v
+                    changed("sessionCookies")
+                }
             }
             appId?.let { AppIdRow(it) }
         }
@@ -2308,6 +2314,35 @@ private fun AutoRefreshRows(s: AppSettingsState, changed: (String) -> Unit) {
                 }
             }
             SwitchRow(stringResource(R.string.refresh_background), stringResource(R.string.refresh_background_desc), s.autoRefreshBackground) { s.autoRefreshBackground = it; changed("autoRefreshBackground") }
+        }
+    }
+}
+
+/** Paste field for [SessionCookies]: applies on the next open of the app. */
+@Composable
+private fun SessionCookiesField(value: String, startUrlHint: String, onChange: (String) -> Unit) {
+    val parsed = remember(value, startUrlHint) {
+        net.wzmn.wrappli.webmanifest.SessionCookies.parse(value, startUrlHint)
+    }
+    Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Text(stringResource(R.string.session_cookies), style = MaterialTheme.typography.bodyLarge)
+        Text(stringResource(R.string.session_cookies_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        OutlinedTextField(
+            value = value,
+            onValueChange = { onChange(it.take(net.wzmn.wrappli.webmanifest.SessionCookies.MAX_CHARS)) },
+            placeholder = { Text(stringResource(R.string.session_cookies_hint)) },
+            modifier = Modifier.fillMaxWidth().remoteLeavesField().heightIn(min = 120.dp),
+            minLines = 4,
+            maxLines = 12,
+        )
+        if (value.isNotBlank()) {
+            Text(
+                if (parsed.isEmpty()) stringResource(R.string.session_cookies_none)
+                else stringResource(R.string.session_cookies_applied, parsed.size),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (parsed.isEmpty()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TextButton(onClick = { onChange("") }) { Text(stringResource(R.string.session_cookies_clear)) }
         }
     }
 }

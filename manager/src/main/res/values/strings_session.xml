@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="session_note_58">Session cookies: paste your own sign-in cookies in Settings → Advanced so the app can open already signed in. Turn on Desktop site there too when the site needs a computer browser. Some sites (Netflix, for example) still refuse to play video inside the app.</string>
+    <string name="session_cookies">Session cookies</string>
+    <string name="session_cookies_help">Paste cookies from your browser for this site (Cookie header, one name=value per line, or Cookie-Editor JSON). Only your own session. Cleared when you erase the field.</string>
+    <string name="session_cookies_hint">name=value; …</string>
+    <string name="session_cookies_clear">Clear cookies</string>
+    <string name="session_cookies_applied">%1$d cookies ready. Open the app (or Update all first if it asks) to use them. Desktop site helps for computer-only pages.</string>
+    <string name="session_cookies_none">No cookies recognized in that paste. Use a Cookie header, name=value lines, or Cookie-Editor JSON.</string>
+</resources>

@@ -1,0 +1,1 @@
+Paste session cookies in Settings → Advanced so an app can open already signed in. Use Desktop site for computer layouts. Some sites still refuse to play video inside the app.

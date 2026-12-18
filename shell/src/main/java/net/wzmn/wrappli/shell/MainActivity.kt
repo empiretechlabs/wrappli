@@ -560,6 +560,7 @@ open class MainActivity : Activity() {
 
     private fun configureWebView() {
         CookieManager.getInstance().setAcceptCookie(true)
+        applySessionCookies()
         mediaWatch.install(web)
         applySettings(web)
         web.webViewClient = ShellClient()
@@ -816,9 +817,23 @@ open class MainActivity : Activity() {
         )
     }
 
+    /**
+     * Puts cookies pasted in Wrappli into the WebView's jar before the first page load, so the
+     * site can open already signed in. Only the app's start site is targeted.
+     */
+    private fun applySessionCookies() {
+        val raw = config.sessionCookies ?: return
+        val rows = net.wzmn.wrappli.webmanifest.SessionCookies.parse(raw, config.startUrl.toString())
+        if (rows.isEmpty()) return
+        val cm = CookieManager.getInstance()
+        for (row in rows) cm.setCookie(row.url, row.setCookie)
+        cm.flush()
+    }
+
     /** Same settings for the main page and for pop-up windows. */
     private fun applySettings(w: WebView) {
-        CookieManager.getInstance().setAcceptThirdPartyCookies(w, false)
+        // Session restore for sites that use cookies across subdomains (e.g. .netflix.com).
+        CookieManager.getInstance().setAcceptThirdPartyCookies(w, config.sessionCookies != null)
         w.setDownloadListener { url, userAgent, contentDisposition, mimeType, _ ->
             downloads.start(w, url, userAgent, contentDisposition, mimeType)
         }

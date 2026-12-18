@@ -92,6 +92,11 @@ data class ShellConfig(
     val pullKind: String? = null,
     /** SHA-256 of the app's user scripts as Wrappli keeps them ([UserScriptRunner]); "" = none. */
     val userScripts: String = "",
+    /**
+     * Session cookies pasted in Wrappli ([net.wzmn.wrappli.webmanifest.SessionCookies]): applied
+     * before the first page load so the site opens signed in. Null or blank: none.
+     */
+    val sessionCookies: String? = null,
     /** The live settings this config was read with (raw text, "" for none): to notice a change. */
     val live: String = "",
 ) {
@@ -137,6 +142,7 @@ data class ShellConfig(
             "backgroundPlay", "pictureInPicture", "headerShown", "showAddress", "pullAction", "blockAds", "pullKind",
             "fullScreen", "safeBrowsing", "keepNavigationBar", "cameraSpace", "cameraSpaceTall", "appLock", "appLockAfter", "language",
             "userScripts", "readerAlways", "readerLinks", "tvLinks", "clearOnOpen", "autoRefresh", "autoRefreshEvery", "autoRefreshBackground",
+            "sessionCookies",
         )
 
         private fun liveFile(context: Context) = java.io.File(context.filesDir, LIVE_FILE)
@@ -237,6 +243,7 @@ data class ShellConfig(
                 autoRefreshBackground = json["autoRefreshBackground"] == true,
                 pullKind = (json["pullKind"] as? String)?.takeIf { it == PULL_REFRESH || it == PULL_READER },
                 userScripts = (json["userScripts"] as? String)?.takeIf { it.matches(Regex("[0-9a-f]{64}")) } ?: "",
+                sessionCookies = (json["sessionCookies"] as? String)?.let { net.wzmn.wrappli.webmanifest.SessionCookies.normalize(it) },
                 live = liveText,
             )
         }

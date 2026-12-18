@@ -99,6 +99,7 @@ object AppFactory {
         "plainHttp" to record.plainHttp,
         "userAgentMode" to record.userAgentMode,
         "userAgentCustom" to record.userAgentCustom,
+        "sessionCookies" to record.sessionCookies,
         "blockedPermissions" to record.blockedPermissions.sorted(),
         "theme" to record.theme,
         "darkenSites" to record.darkenSites,

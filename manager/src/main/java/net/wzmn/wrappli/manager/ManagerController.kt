@@ -66,6 +66,8 @@ interface AppSettingsState {
     var blockedPermissions: Set<String>
     var userAgentMode: String
     var userAgentCustom: String
+    /** Pasted session cookies ([SessionCookies]); empty = none. */
+    var sessionCookies: String
     var headerShown: Boolean
     var showAddress: Boolean
     var pullAction: String
@@ -149,6 +151,7 @@ class Draft(val inputUrl: String) : AppSettingsState {
     override var blockedPermissions by mutableStateOf(emptySet<String>())
     override var userAgentMode by mutableStateOf(UserAgents.MODE_CHROME)
     override var userAgentCustom by mutableStateOf("")
+    override var sessionCookies by mutableStateOf("")
     override var headerShown by mutableStateOf(true)
     override var showAddress by mutableStateOf(false)
     override var pullAction by mutableStateOf(PullAction.REFRESH)
@@ -180,6 +183,7 @@ class EditState(record0: AppRecord, icon: ByteArray?, val copiedFrom: String? = 
     override var plainHttp by mutableStateOf(record.plainHttp)
     override var userAgentMode by mutableStateOf(record.userAgentMode)
     override var userAgentCustom by mutableStateOf(record.userAgentCustom.orEmpty())
+    override var sessionCookies by mutableStateOf(record.sessionCookies.orEmpty())
     override var blockedPermissions by mutableStateOf(record.blockedPermissions)
     override var theme by mutableStateOf(record.theme)
     override var darkenSites by mutableStateOf(record.darkenSites)
@@ -609,6 +613,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             blockedPermissions = d.blockedPermissions,
             userAgentMode = if (d.userAgentMode == UserAgents.MODE_CUSTOM && d.userAgentCustom.isBlank()) UserAgents.MODE_CHROME else d.userAgentMode,
             userAgentCustom = d.userAgentCustom.trim().takeIf { d.userAgentMode == UserAgents.MODE_CUSTOM && it.isNotEmpty() },
+            sessionCookies = net.wzmn.wrappli.webmanifest.SessionCookies.normalize(d.sessionCookies),
             headerShown = d.headerShown,
             showAddress = d.showAddress,
             pullAction = d.pullAction,
@@ -949,6 +954,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             appLockAfter = e.appLockAfter,
             language = e.language,
             userAgentCustom = e.userAgentCustom.trim().takeIf { e.userAgentMode == UserAgents.MODE_CUSTOM && it.isNotEmpty() },
+            sessionCookies = net.wzmn.wrappli.webmanifest.SessionCookies.normalize(e.sessionCookies),
             headerShown = if ("headerShown" in e.touched || r.headerShown != null || e.isNewCopy) e.headerShown else null,
             showAddress = if ("showAddress" in e.touched || r.showAddress != null || e.isNewCopy) e.showAddress else null,
             pullAction = if ("pullAction" in e.touched || r.pullAction != null || e.isNewCopy) e.pullAction else null,
@@ -1061,6 +1067,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             desktop = e.desktop,
             userAgentMode = if (e.userAgentMode == UserAgents.MODE_CUSTOM && e.userAgentCustom.isBlank()) r.userAgentMode else e.userAgentMode,
             userAgentCustom = if (e.userAgentMode == UserAgents.MODE_CUSTOM) e.userAgentCustom.trim().takeIf { it.isNotEmpty() } ?: r.userAgentCustom else null,
+            sessionCookies = net.wzmn.wrappli.webmanifest.SessionCookies.normalize(e.sessionCookies),
             headerShown = kept("headerShown", e.headerShown, r.headerShown),
             showAddress = kept("showAddress", e.showAddress, r.showAddress),
             pullAction = kept("pullAction", e.pullAction, r.pullAction?.takeIf { it != PullAction.NONE } ?: r.pullAction?.let { PullAction.REFRESH }),
@@ -1396,6 +1403,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             blockedPermissions = e.blockedPermissions,
             userAgentMode = if (e.userAgentMode == UserAgents.MODE_CUSTOM && e.userAgentCustom.isBlank()) UserAgents.MODE_CHROME else e.userAgentMode,
             userAgentCustom = e.userAgentCustom.trim().takeIf { e.userAgentMode == UserAgents.MODE_CUSTOM && it.isNotEmpty() },
+            sessionCookies = net.wzmn.wrappli.webmanifest.SessionCookies.normalize(e.sessionCookies),
             // Same default as a Wrappli install: header bar on unless the form chose otherwise.
             headerShown = e.headerShown,
             showAddress = e.showAddress,
