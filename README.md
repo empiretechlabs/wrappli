@@ -10,7 +10,7 @@ computer, no server, no account.
 
 ## Screenshots
 
-<p><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_home.png" width="140" alt="Your apps"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_new_app.png" width="140" alt="New app"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_app_menu.png" width="140" alt="An app and its menu"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_edit.png" width="140" alt="Edit an app"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_icon_color.png" width="140" alt="Choosing the icon's background"></p>
+<p><img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1_home.png" width="140" alt="Your apps"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2_new_app.png" width="140" alt="New app"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3_app_menu.png" width="140" alt="An app and its menu"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4_edit.png" width="140" alt="Edit an app"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5_icon_color.png" width="140" alt="Choosing the icon's background"> <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6_app_details.png" width="140" alt="App details: package name and download"></p>
 
 ## Why separate apps
 
@@ -29,6 +29,8 @@ home-screen shortcut:
 - **Multiple accounts**: each app has its own sign-ins and storage, and you can make copies of an app
 - **VPN friendly**: VPN and firewall apps that work per app, such as RethinkDNS, can treat each site separately
 - **Icon editor**: your own picture, background, size, shape and color
+- **Package name**: change the app's Android id in Settings → App details
+- **Download**: save or share an app as an APK, or save it as an AAB for store upload
 - **Layout**: a header bar, a floating menu button or full screen
 - **Dark mode**: for each app, also on sites that don't have one
 - **Reader view**: only the article's text and pictures

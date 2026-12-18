@@ -14,7 +14,8 @@ Each app has its own package name and therefore its own Linux user ID. That mean
 <ul>
 <li>Reads the Web App Manifest: name, colors, icons (maskable and SVG too), start address, scope, shortcuts, share target and link handlers.</li>
 <li>Sites Wrappli cannot read itself (behind a VPN or a login): the app reads its own site after you open it, and offers the real name and icon.</li>
-<li>Edit name, address, colors, icon (or pick one from the gallery), icon background, size and shape; your choices are never overwritten.</li>
+<li>Edit name, address, package name, colors, icon (or pick one from the gallery), icon background, size and shape; your choices are never overwritten.</li>
+<li>Download an app as an APK (save or share) or as an AAB for store upload, from Settings → App details.</li>
 <li>Header bar or a floating menu button: reload, copy link, share, open in browser, site permissions, and the app's settings in Wrappli.</li>
 <li>Pull to refresh, links that open new windows inside the app, other sites in a pop-up, sign-in through other sites inside the app.</li>
 <li>File uploads and downloads, full-screen video, floating video window, background play with media controls.</li>

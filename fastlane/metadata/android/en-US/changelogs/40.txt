@@ -1,0 +1,1 @@
+App details: edit the package name, and download the app as an APK (save or share) or as an AAB for store upload.
