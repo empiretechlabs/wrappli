@@ -207,15 +207,11 @@
             android:authorities="${applicationId}.link"
             android:exported="true" />
 
-        <!-- APK built in App details → Share… -->
+        <!-- APK built in App details → Share… ([ExportFileProvider]). -->
         <provider
-            android:name="androidx.core.content.FileProvider"
+            android:name=".ExportFileProvider"
             android:authorities="${applicationId}.files"
             android:exported="false"
-            android:grantUriPermissions="true">
-            <meta-data
-                android:name="android.support.FILE_PROVIDER_PATHS"
-                android:resource="@xml/file_paths" />
-        </provider>
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

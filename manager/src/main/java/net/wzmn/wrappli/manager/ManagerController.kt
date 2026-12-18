@@ -1332,7 +1332,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
                     if (named.absolutePath != built.absolutePath) built.copyTo(named, overwrite = true)
                     named
                 }
-                val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", file)
+                val uri = ExportFileProvider.uriFor(ctx, file)
                 // ClipData is required so apps opened from the chooser keep read permission to the URI.
                 val send = Intent(Intent.ACTION_SEND).apply {
                     type = "application/vnd.android.package-archive"

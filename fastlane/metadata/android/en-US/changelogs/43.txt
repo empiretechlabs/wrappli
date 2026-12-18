@@ -1,0 +1,1 @@
+Share APK no longer fails with "Missing FILE_PROVIDER_PATHS": sharing uses a dedicated export provider.

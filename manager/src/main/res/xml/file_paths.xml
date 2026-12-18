@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<paths>
-    <!-- Built APKs shared from App details (cache/export/). -->
-    <cache-path name="export" path="export/" />
-</paths>
