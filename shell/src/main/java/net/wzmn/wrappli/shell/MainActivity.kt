@@ -193,7 +193,7 @@ open class MainActivity : Activity() {
             web.reload()
             keepInWrappli("blockAds", on)
         }
-        // Desktop site: always in ⋮ so you can switch PC layout without opening Wrappli.
+        // Desktop site: always in ⋮ so you can switch without opening Wrappli.
         // Wrappli keeps the choice when linked; otherwise it still applies for this session.
         val desktopToggle = HeaderBar.Toggle(PageMenu.DESKTOP, { config.desktop }) { on ->
             keepInWrappli("desktop", on) {
@@ -912,13 +912,12 @@ open class MainActivity : Activity() {
             // New windows open in PopupHost; scripts may open one only from a tap.
             setSupportMultipleWindows(true)
             javaScriptCanOpenWindowsAutomatically = false
-            // Desktop: allow media without an extra tap, as a PC browser does after load.
-            mediaPlaybackRequiresUserGesture = !config.desktop
+            mediaPlaybackRequiresUserGesture = true
         }
         applyDesktop(w)
     }
 
-    /** Desktop site on or off: PC Chrome identity and a ~1280px layout, as on a computer. */
+    /** Desktop site on or off: the user agent (as Chrome, not as an in-app WebView) and the page's width. */
     private fun applyDesktop(w: WebView) {
         // Android's own user agent: back to it, in case the desktop one was set before.
         if (config.userAgentMode == net.wzmn.wrappli.webmanifest.UserAgents.MODE_WEBVIEW) w.settings.userAgentString = null
@@ -939,16 +938,15 @@ open class MainActivity : Activity() {
                 loadWithOverviewMode = false
             }
         }
-        DesktopLayout.applyTo(w, config.desktop)
     }
 
     /**
-     * Chrome on Windows, with the WebView's own Chrome version (sites check it). Matches a PC
-     * browser more closely than Linux; touch and screen size are still the phone's.
+     * Chrome on Linux, with the WebView's own Chrome version (sites check it). Not hidden: touch
+     * support and the screen size, which some sites also look at.
      */
     private fun desktopUserAgent(default: String): String {
         val chrome = Regex("""Chrome/([\d.]+)""").find(default)?.groupValues?.get(1)?.substringBefore('.') ?: "143"
-        return "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$chrome.0.0.0 Safari/537.36"
+        return "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/$chrome.0.0.0 Safari/537.36"
     }
 
     private inner class ShellClient : WebViewClient() {
