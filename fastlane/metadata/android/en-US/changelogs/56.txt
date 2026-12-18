@@ -1,0 +1,1 @@
+The header bar on created apps uses a normal surface color (like other Android apps), not the site’s theme color.

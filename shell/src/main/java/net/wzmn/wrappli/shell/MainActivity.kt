@@ -164,7 +164,9 @@ open class MainActivity : Activity() {
         val column = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
         // The header bar or, while it is hidden, the floating menu button: chosen in the app's own
         // menu and kept per app. The manager's setting is only where a new app starts.
-        val barColor = config.themeColor ?: config.backgroundColor
+        // Chrome uses a normal surface (not the site's theme-color): a loud theme-color made every
+        // app's top bar look like a solid blue strip instead of a regular Android toolbar.
+        val barColor: Int? = null
         headerShown = config.headerShown ?: prefs.getBoolean(KEY_HEADER, config.menuStyle == ShellConfig.MENU_HEADER)
         // Quick on/off in the menu: they take effect here at once and are kept in Wrappli, like
         // the same switches in the settings screen.
@@ -202,7 +204,7 @@ open class MainActivity : Activity() {
         val refreshToggle = HeaderBar.Toggle(PageMenu.AUTO_REFRESH, { autoRefresh.isOn }) { on -> autoRefresh.setOn(on) }
         val remoteToggle = HeaderBar.Toggle(PageMenu.TV_LINKS, { tv?.links == true }) { on -> tv?.links = on; keepInWrappli("tvLinks", on) }
         val toggles = { listOfNotNull(remoteToggle.takeIf { tv != null }, refreshToggle.takeIf { config.autoRefresh }, headerToggle.takeIf { !config.fullScreen }, fullToggle.takeIf { !localToggles }, pullToggle(), adsToggle.takeIf { AdBlocker.available || !localToggles }, desktopToggle) }
-        // The site's main color, else its background color, so the bar matches the page.
+        // Normal surface toolbar (like Chrome / system apps), not filled with theme-color.
         val h = HeaderBar(this, config.name, barColor, ::onPageMenu, toggles, config.showAddress, addressInMenu = localToggles)
         column.addView(h.view, LinearLayout.LayoutParams(MATCH_PARENT, (64 * resources.displayMetrics.density).toInt()))
         header = h
@@ -240,13 +242,14 @@ open class MainActivity : Activity() {
         column.addView(pageBox, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         root.addView(column, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         root.setOnApplyWindowInsetsListener { v, insets -> applyInsets(v, insets) }
-        // The system bars are transparent (edge-to-edge); the padding area behind them shows the theme color.
-        config.themeColor?.let { color ->
-            root.setBackgroundColor(color or 0xff000000.toInt())
-            setLightBars(isLight(color))
+        // Edge-to-edge: status/nav sit on a normal surface, not the site's theme-color.
+        run {
+            val surface = obtainSurfaceColor()
+            root.setBackgroundColor(surface)
+            setLightBars(isLight(surface))
         }
-        // The strip kept clear of the camera: black, the app's color or the page's.
-        cameraStrip = CameraStrip(this, root, config, barColor ?: MenuTab.DEFAULT_COLOR).also { it.start() }
+        // The strip kept clear of the camera: black, or a neutral chrome color.
+        cameraStrip = CameraStrip(this, root, config, MenuTab.DEFAULT_COLOR).also { it.start() }
         setContentView(root)
         useCutout()
         // Always, also when not full screen: after full screen was turned off in Wrappli the screen
@@ -1064,6 +1067,16 @@ open class MainActivity : Activity() {
         val g = (color shr 8) and 0xff
         val b = color and 0xff
         return (0.299 * r + 0.587 * g + 0.114 * b) > 160
+    }
+
+    /** Window / Material surface: the usual light or dark background behind chrome. */
+    private fun obtainSurfaceColor(): Int {
+        val a = obtainStyledAttributes(intArrayOf(android.R.attr.colorBackground))
+        return try {
+            a.getColor(0, if ((resources.configuration.uiMode and android.content.res.Configuration.UI_MODE_NIGHT_MASK) == android.content.res.Configuration.UI_MODE_NIGHT_YES) 0xff121212.toInt() else 0xffffffff.toInt())
+        } finally {
+            a.recycle()
+        }
     }
 
     /** Dark status and navigation bar icons on a light theme color, light icons on a dark one. */
