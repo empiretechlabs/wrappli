@@ -10,7 +10,9 @@ import android.webkit.GeolocationPermissions
 import android.webkit.PermissionRequest
 
 /**
- * Camera, microphone, location and protected content (DRM), decided per site, never per app.
+ * What a site in the WebView can ask for: camera, microphone, location, MIDI, protected content
+ * (DRM) and notifications. Android's WebView does not expose contacts, SMS, storage, etc. to
+ * pages — only these. Decisions are per site (origin), never for the whole app as one blob.
  *
  * Android grants a permission to the whole app; it cannot tell Facebook from another site opened
  * inside the Facebook app. So the decision is ours, per origin (the site asking, including a
@@ -24,6 +26,7 @@ class SitePermissions(private val activity: Activity, private val config: ShellC
         CAMERA("camera", R.string.perm_camera, arrayOf(Manifest.permission.CAMERA)),
         MICROPHONE("microphone", R.string.perm_microphone, arrayOf(Manifest.permission.RECORD_AUDIO, Manifest.permission.MODIFY_AUDIO_SETTINGS)),
         LOCATION("location", R.string.perm_location, arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)),
+        MIDI("midi", R.string.perm_midi, emptyArray()),
         PROTECTED_MEDIA("drm", R.string.perm_drm, emptyArray()),
         NOTIFICATIONS(
             "notifications", R.string.perm_notifications,
@@ -45,8 +48,9 @@ class SitePermissions(private val activity: Activity, private val config: ShellC
             when (r) {
                 PermissionRequest.RESOURCE_VIDEO_CAPTURE -> Kind.CAMERA
                 PermissionRequest.RESOURCE_AUDIO_CAPTURE -> Kind.MICROPHONE
+                PermissionRequest.RESOURCE_MIDI_SYSEX -> Kind.MIDI
                 PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID -> Kind.PROTECTED_MEDIA
-                else -> null // MIDI and anything new: not offered.
+                else -> null // Anything newer Android adds later: refused until we name it.
             }
         }.distinct()
         if (kinds.isEmpty()) { request.deny(); return }
@@ -55,6 +59,7 @@ class SitePermissions(private val activity: Activity, private val config: ShellC
                 when (r) {
                     PermissionRequest.RESOURCE_VIDEO_CAPTURE -> Kind.CAMERA in allowed
                     PermissionRequest.RESOURCE_AUDIO_CAPTURE -> Kind.MICROPHONE in allowed
+                    PermissionRequest.RESOURCE_MIDI_SYSEX -> Kind.MIDI in allowed
                     PermissionRequest.RESOURCE_PROTECTED_MEDIA_ID -> Kind.PROTECTED_MEDIA in allowed
                     else -> false
                 }

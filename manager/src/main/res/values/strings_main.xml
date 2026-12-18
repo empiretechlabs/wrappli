@@ -126,6 +126,7 @@
     <string name="main_perm_microphone">Microphone</string>
     <string name="main_perm_location">Location</string>
     <string name="main_perm_drm">Protected content (DRM)</string>
+    <string name="main_perm_midi">MIDI devices</string>
     <string name="main_summary_details">Name, address, package and icon</string>
     <string name="main_package_name">Package name</string>
     <string name="main_package_name_help">Android\'s id for this app. Changing it installs a new app; the old one\'s data and sign-ins are not kept.</string>
@@ -157,8 +158,8 @@
     <string name="main_floating_video_desc">A video in full screen goes on in a small window when you leave the app</string>
     <string name="main_notif_ask">A site that wants to send notifications asks you first</string>
     <string name="main_notif_off_desc">Off: no site in this app can ask, and subscriptions end</string>
-    <string name="main_site_permissions_help">Nothing is allowed in advance: when a site needs one of these, the app asks you, for that site only. Turn a kind off and no site in this app can even ask.</string>
-    <string name="main_site_permissions_help_list">Nothing is allowed in advance: when a site needs one of these, the app asks you, for that site only. Turn a kind off and no site in this app can even ask. Your decisions for each site are listed below.</string>
+    <string name="main_site_permissions_help">These are what a website can ask for inside the app (camera, microphone, location, MIDI, protected content). Contacts, SMS and similar are not available to web pages here. Nothing is allowed in advance: when a site needs one, the app asks you for that site only. Turn a kind off and no site in this app can even ask.</string>
+    <string name="main_site_permissions_help_list">These are what a website can ask for inside the app. Contacts, SMS and similar are not available to web pages here. Nothing is allowed in advance: when a site needs one, the app asks you for that site only. Turn a kind off and no site in this app can even ask. Your decisions for each site are listed below.</string>
     <string name="main_perm_ask">Ask when a site needs it</string>
     <string name="main_perm_blocked">Blocked: sites cannot ask</string>
     <string name="main_block_ads">Block ads</string>

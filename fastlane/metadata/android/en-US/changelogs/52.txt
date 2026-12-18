@@ -1,0 +1,1 @@
+Site permissions: MIDI devices can be allowed or blocked like camera and mic. Help text explains these are the kinds websites can ask for inside the app.

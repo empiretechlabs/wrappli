@@ -24,6 +24,7 @@
     <string name="perm_microphone">the microphone</string>
     <string name="perm_location">your location</string>
     <string name="perm_drm">protected content (DRM)</string>
+    <string name="perm_midi">MIDI devices</string>
     <string name="perm_and">and</string>
     <string name="perm_question"><![CDATA[<b><big>%1$s</big></b><br>wants to use %2$s.]]></string>
     <string name="perm_other_site"><![CDATA[This is <b>not</b> %1$s: it is another site, opened in a window or shown inside the page.]]></string>

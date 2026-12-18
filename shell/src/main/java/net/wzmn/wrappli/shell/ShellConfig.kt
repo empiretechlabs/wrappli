@@ -32,7 +32,7 @@ data class ShellConfig(
     /** [net.wzmn.wrappli.webmanifest.UserAgents] mode, and the custom string for MODE_CUSTOM. */
     val userAgentMode: String = net.wzmn.wrappli.webmanifest.UserAgents.MODE_CHROME,
     val userAgentCustom: String? = null,
-    /** Kinds of site permission turned off for this app in Wrappli ("camera", "microphone", "location", "drm"). */
+    /** Kinds of site permission turned off for this app in Wrappli ("camera", "microphone", "location", "midi", "drm"). */
     val blockedPermissions: Set<String> = emptySet(),
     /** "system", "light" or "dark": the app's look, and what sites see as the preferred color scheme. */
     val theme: String = "system",

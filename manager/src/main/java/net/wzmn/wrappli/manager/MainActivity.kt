@@ -1116,7 +1116,14 @@ private fun ScreenChoice(s: AppSettingsState, g: Gate, changed: (String) -> Unit
 @Composable
 private fun themeLabel(v: String) = stringResource(when (ThemeSetting.onTv(LocalContext.current, v)) { "light" -> R.string.main_theme_light; "dark" -> R.string.main_theme_dark; else -> R.string.main_theme_system })
 
-private val PERMISSION_KINDS = listOf("camera" to R.string.main_perm_camera, "microphone" to R.string.main_perm_microphone, "location" to R.string.main_perm_location, "notifications" to R.string.main_notifications, "drm" to R.string.main_perm_drm)
+private val PERMISSION_KINDS = listOf(
+        "camera" to R.string.main_perm_camera,
+        "microphone" to R.string.main_perm_microphone,
+        "location" to R.string.main_perm_location,
+        "midi" to R.string.main_perm_midi,
+        "notifications" to R.string.main_notifications,
+        "drm" to R.string.main_perm_drm,
+    )
 
 /** The kinds on the Privacy page: notifications have their own page. */
 private val PRIVACY_KINDS = PERMISSION_KINDS.filter { it.first != "notifications" }
