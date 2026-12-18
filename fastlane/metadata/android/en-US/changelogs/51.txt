@@ -1,0 +1,1 @@
+Check for updates now uses Empire Tech Labs releases on GitHub (empiretechlabs/wrappli).

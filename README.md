@@ -32,7 +32,7 @@ home-screen shortcut:
 - **Package name**: set or change the app's Android id when creating an app, or later in Settings → App details
 - **Download**: save or share an app as an APK (installable on Android)
 - **Session cookies**: paste your own sign-in cookies from each app's ⋮ menu (or Wrappli → Advanced)
-- **Desktop site**: PC-like Windows Chrome identity and ~1280px layout (⋮ menu). Does not unlock DRM video — Netflix-style streams still need the official app
+- **Desktop site**: PC-like Windows Chrome identity and ~1280px layout (⋮ menu)
 - **Broadcast**: Wrappli ⋮ → Broadcast to apps… sends a notification that appears under each created app's own icon (optional ntfy topic for Telegram / all phones)
 - **Layout**: a header bar, a floating menu button or full screen
 - **Dark mode**: for each app, also on sites that don't have one
@@ -80,9 +80,10 @@ apps again. Android's own backup works too, when it is end-to-end encrypted (See
 
 ## Install
 
-<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/arikw/wrappli"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="54"></a>
+<a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/empiretechlabs/wrappli"><img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="54"></a>
 
-- **Obtainium**: tap the button on your phone, or add `https://github.com/arikw/wrappli` in
+- **GitHub releases**: [download wrappli.apk](https://github.com/empiretechlabs/wrappli/releases/latest)
+- **Obtainium**: tap the button on your phone, or add `https://github.com/empiretechlabs/wrappli` in
   Obtainium; it installs and updates Wrappli from the releases here.
 - **F-Droid**: planned.
 
@@ -100,7 +101,7 @@ was built from that commit. To check an APK you downloaded, with the
 [GitHub CLI](https://cli.github.com/):
 
 ```
-gh attestation verify wrappli.apk --repo arikw/wrappli
+gh attestation verify wrappli.apk --repo empiretechlabs/wrappli
 ```
 
 ## For developers
@@ -110,8 +111,8 @@ How it is built: [`docs/DEVELOPMENT.md`](docs/DEVELOPMENT.md). Releases:
 
 ## License
 
-Copyright (C) 2026 Arik W. (https://wzmn.net)
+Based on Wrappli by Arik W. (https://wzmn.net). This fork is maintained at
+[empiretechlabs/wrappli](https://github.com/empiretechlabs/wrappli).
 
-Free software under the **GNU General Public License v3.0 or later** ([`LICENSE`](LICENSE)). A
-commercial license is available on request: [open an issue](https://github.com/arikw/wrappli/issues).
+Free software under the **GNU General Public License v3.0 or later** ([`LICENSE`](LICENSE)).
 Details: [`LICENSING.md`](LICENSING.md).
