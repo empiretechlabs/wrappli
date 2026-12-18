@@ -26,17 +26,17 @@ object PackageNames {
 
     /**
      * Whether [pkg] is a legal Android application id (and not Wrappli itself). Custom names
-     * chosen in App details must pass this; generated names already do.
+     * chosen in App details must pass this; generated names already do. Compared in lowercase.
      */
     fun isValid(pkg: String): Boolean {
-        val name = pkg.trim()
+        val name = pkg.trim().lowercase()
         if (name.length !in 3..223) return false
-        if (name == BASE || name.startsWith("$BASE.debug") || name == "$BASE.template") return false
+        if (name == BASE || name.startsWith("$BASE.debug") || name == "$BASE.template" || name == "$BASE.smoke") return false
         return VALID.matches(name)
     }
 
-    /** Trimmed package name for storage and the APK; empty if [pkg] is not [isValid]. */
-    fun normalize(pkg: String): String? = pkg.trim().takeIf(::isValid)
+    /** Lowercase trimmed package name for storage and the APK, or null if not [isValid]. */
+    fun normalize(pkg: String): String? = pkg.trim().lowercase().takeIf(::isValid)
 
     /**
      * @param host the site's host name, as typed or from a URL.

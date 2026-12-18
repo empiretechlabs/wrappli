@@ -895,6 +895,25 @@ private fun DraftScreen(c: ManagerController, d: Draft) {
                 singleLine = true, modifier = Modifier.fillMaxWidth().remoteLeavesField(),
                 keyboardOptions = remoteKeyboard(KeyboardOptions(keyboardType = KeyboardType.Uri)),
             )
+            val draftPkgOk = net.wzmn.wrappli.apkengine.PackageNames.normalize(d.packageName)
+            OutlinedTextField(
+                value = d.packageName,
+                onValueChange = {
+                    d.packageTouched = true
+                    d.packageName = it.filter { ch -> ch.isLetterOrDigit() || ch == '.' || ch == '_' }
+                },
+                label = { Text(stringResource(R.string.main_package_name)) },
+                placeholder = { Text(stringResource(R.string.main_package_name_hint)) },
+                singleLine = true, modifier = Modifier.fillMaxWidth().remoteLeavesField(),
+                keyboardOptions = remoteKeyboard(KeyboardOptions(keyboardType = KeyboardType.Ascii)),
+                supportingText = {
+                    Text(
+                        if (d.packageName.isNotBlank() && draftPkgOk == null) stringResource(R.string.core_bad_package)
+                        else stringResource(R.string.main_package_name_help),
+                    )
+                },
+                isError = d.packageName.isNotBlank() && draftPkgOk == null,
+            )
             SectionLabel(stringResource(R.string.main_appearance))
             val siteColors = listOfNotNull(d.siteTheme, d.backgroundColor)
             val logo = remember(d.iconPng) { d.iconPng?.let(Icons::logoColors).orEmpty() }
@@ -928,7 +947,8 @@ private fun DraftScreen(c: ManagerController, d: Draft) {
         }
         if (!d.fetching) {
             Button(
-                enabled = !c.busy && d.label.isNotBlank() && !d.scriptsLoading,
+                enabled = !c.busy && d.label.isNotBlank() && !d.scriptsLoading &&
+                    (d.packageName.isBlank() || net.wzmn.wrappli.apkengine.PackageNames.normalize(d.packageName) != null),
                 modifier = Modifier.fillMaxWidth().padding(16.dp),
                 onClick = { c.createFromDraft() },
             ) { Text(stringResource(R.string.main_create_app)) }
@@ -1529,7 +1549,9 @@ internal fun EditScreen(c: ManagerController, e: EditState, onBack: () -> Unit) 
         SettingsPage.DETAILS -> {
             // What Android reads from the app itself: changed together, with "Save", and the app
             // is built and installed again when needed (data and sign-ins kept — except a package rename).
-            val dirty = e.label.trim() != r.label || e.packageName.trim() != r.packageName || e.startUrl.trim() != r.startUrl ||
+            val dirty = e.label.trim() != r.label ||
+                (net.wzmn.wrappli.apkengine.PackageNames.normalize(e.packageName) ?: e.packageName.trim()) != r.packageName ||
+                e.startUrl.trim() != r.startUrl ||
                 e.iconChanged || e.iconMaskable != r.iconMaskable ||
                 CssColor.parse(e.iconBgHex) != r.iconBackground || e.iconShape != r.iconShape || e.iconScale != r.iconScale ||
                 e.iconCutout != r.iconCutout || CssColor.parse(e.iconTintHex) != r.iconTint || e.iconTintMode != r.iconTintMode ||
@@ -1540,9 +1562,11 @@ internal fun EditScreen(c: ManagerController, e: EditState, onBack: () -> Unit) 
             // Back without saving is a discard: asked first when something changed.
             var confirmLeave by remember { mutableStateOf(false) }
             val leave = { if (live && dirty) confirmLeave = true else page = SettingsPage.MAIN }
+            val pkgOk = net.wzmn.wrappli.apkengine.PackageNames.normalize(e.packageName)
             val save = {
                 when {
-                    e.packageName.trim() != r.packageName -> confirmPackage = true
+                    pkgOk == null -> { /* Save stays off while the package name is invalid */ }
+                    pkgOk != r.packageName -> confirmPackage = true
                     origin(e.startUrl.trim()) != origin(r.startUrl) -> confirmOrigin = true
                     else -> c.saveEdit()
                 }
@@ -1563,7 +1587,11 @@ internal fun EditScreen(c: ManagerController, e: EditState, onBack: () -> Unit) 
                     DropdownMenuItem(text = { Text(stringResource(R.string.main_read_site_again)) }, onClick = { close(); c.readSiteAgain(e) })
                 },
                 bottom = if (live) ({
-                    Button(enabled = !c.busy && dirty && e.label.isNotBlank(), modifier = Modifier.fillMaxWidth().padding(16.dp), onClick = save) { Text(stringResource(R.string.main_save)) }
+                    Button(
+                        enabled = !c.busy && dirty && e.label.isNotBlank() && pkgOk != null,
+                        modifier = Modifier.fillMaxWidth().padding(16.dp),
+                        onClick = save,
+                    ) { Text(stringResource(R.string.main_save)) }
                 }) else null,
             ) {
                 if (c.message.isNotEmpty()) Text(c.message, style = MaterialTheme.typography.bodyMedium)
@@ -1581,13 +1609,19 @@ internal fun EditScreen(c: ManagerController, e: EditState, onBack: () -> Unit) 
                     } else null,
                 )
                 OutlinedTextField(
-                    value = e.packageName, onValueChange = { e.packageName = it },
+                    value = e.packageName,
+                    onValueChange = { e.packageName = it.filter { ch -> ch.isLetterOrDigit() || ch == '.' || ch == '_' } },
                     label = { Text(stringResource(R.string.main_package_name)) },
                     placeholder = { Text(stringResource(R.string.main_package_name_hint)) },
                     singleLine = true, modifier = Modifier.fillMaxWidth().remoteLeavesField(),
                     keyboardOptions = remoteKeyboard(KeyboardOptions(keyboardType = KeyboardType.Ascii)),
-                    supportingText = { Text(stringResource(R.string.main_package_name_help)) },
-                    isError = e.packageName.isNotBlank() && net.wzmn.wrappli.apkengine.PackageNames.normalize(e.packageName) == null,
+                    supportingText = {
+                        Text(
+                            if (pkgOk == null && e.packageName.isNotBlank()) stringResource(R.string.core_bad_package)
+                            else stringResource(R.string.main_package_name_help),
+                        )
+                    },
+                    isError = e.packageName.isNotBlank() && pkgOk == null,
                 )
                 IconRow(e.preview) { page = SettingsPage.ICON }
                 SectionLabel(stringResource(R.string.main_download))
@@ -1675,7 +1709,8 @@ internal fun EditScreen(c: ManagerController, e: EditState, onBack: () -> Unit) 
                 }
                 if (e.isNewCopy) {
                     Button(
-                        enabled = !c.busy && e.label.isNotBlank(),
+                        enabled = !c.busy && e.label.isNotBlank() &&
+                            net.wzmn.wrappli.apkengine.PackageNames.normalize(e.packageName) != null,
                         modifier = Modifier.fillMaxWidth().padding(16.dp),
                         onClick = { c.saveEdit() },
                     ) { Text(stringResource(R.string.main_create_copy)) }

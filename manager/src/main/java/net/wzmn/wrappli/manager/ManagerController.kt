@@ -101,6 +101,10 @@ class Draft(val inputUrl: String) : AppSettingsState {
     var scriptError by mutableStateOf<String?>(null)
     var label by mutableStateOf("")
     var startUrl by mutableStateOf(inputUrl)
+    /** Android application id; filled from the site's host, editable before Create. */
+    var packageName by mutableStateOf("")
+    /** The user typed a package name; do not overwrite it when the site is read. */
+    var packageTouched by mutableStateOf(false)
     var scope by mutableStateOf("")
     var display by mutableStateOf("standalone")
     var themeHex by mutableStateOf("")
@@ -414,6 +418,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         // On only when Wrappli blocks ads at all; turning it on asks to turn that on too.
         d.blockAds = AdBlock.isOn(ctx)
         d.fromLink = preset != null
+        suggestPackage(d)
         draft = d
         message = ""
         scope.launch {
@@ -472,9 +477,25 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
                     }
                 }
                 preset?.let { ShareLink.applyTo(d, it, AdBlock.isOn(ctx)); updateDraftPreview(d) }
+                suggestPackage(d)
                 d.fetching = false
             }
         }
+    }
+
+    /** Fills [Draft.packageName] from the address when the user has not typed one yet. */
+    private fun suggestPackage(d: Draft) {
+        if (d.packageTouched && d.packageName.isNotBlank()) return
+        val host = Uri.parse(d.startUrl).host ?: return
+        d.packageName = nextFreePackage(host)
+    }
+
+    /** Next free generated id for [host] (`.c2`… if the first is taken). */
+    private fun nextFreePackage(host: String): String {
+        val base = PackageNames.forHost(host)
+        val taken = AppStore.all(ctx).map { it.packageName }.toSet()
+        return (1..99).map { if (it == 1) base else "$base.c$it" }
+            .firstOrNull { it !in taken || !isInstalled(it) } ?: base
     }
 
     /** The sharing app's preview picture as an icon, when it is an image we may read. */
@@ -517,13 +538,17 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         val d = draft ?: return
         val start = UrlInput.normalize(d.startUrl, d.plainHttp) ?: run { message = ctx.getString(R.string.core_enter_address); return }
         if (!ensureInstallPermission()) return
-        // Another app of a site that already has one installed is a new copy (`.c2`, `.c3`…), not
-        // a replacement: a second page of the same site used to overwrite the first app. A record
-        // whose app is gone is made again under its own name (same data).
-        val base = PackageNames.forHost(start.host!!)
+        // Prefer the package name from the form; otherwise the next free id for this host.
         val taken = AppStore.all(ctx).map { it.packageName }.toSet()
-        val pkg = (1..99).map { if (it == 1) base else "$base.c$it" }
-            .firstOrNull { it !in taken || !isInstalled(it) } ?: base
+        val requested = PackageNames.normalize(d.packageName)
+        if (d.packageName.isNotBlank() && requested == null) {
+            message = ctx.getString(R.string.core_bad_package); return
+        }
+        val pkg = when {
+            requested != null && (requested !in taken || !isInstalled(requested)) -> requested
+            requested != null -> { message = ctx.getString(R.string.core_package_taken); return }
+            else -> nextFreePackage(start.host!!)
+        }
         val existing = AppStore.get(ctx, pkg)
         val now = System.currentTimeMillis()
         val theme = CssColor.parse(d.themeHex)
