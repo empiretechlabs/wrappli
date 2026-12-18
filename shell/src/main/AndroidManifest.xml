@@ -53,13 +53,6 @@
             <category android:name="android.intent.category.BROWSABLE" />
             <data android:scheme="https" />
         </intent>
-        <!-- intent:// "Open App" (Netflix and similar): see the package so we can launch it. -->
-        <package android:name="com.netflix.mediaclient" />
-        <intent>
-            <action android:name="android.intent.action.VIEW" />
-            <category android:name="android.intent.category.BROWSABLE" />
-            <data android:scheme="market" />
-        </intent>
         <!-- The menu's quick share button: the icon and name of the app last shared to. -->
         <intent>
             <action android:name="android.intent.action.SEND" />

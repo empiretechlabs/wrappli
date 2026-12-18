@@ -1,0 +1,1 @@
+Open App no longer jumps to the phone Netflix app — you stay in your Wrappli app. Turn on Desktop site in ⋮ if the page looks like a phone site.
