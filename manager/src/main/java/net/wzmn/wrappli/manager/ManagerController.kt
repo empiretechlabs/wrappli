@@ -1324,15 +1324,29 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
         message = ctx.getString(R.string.core_building, record.label, "").trim()
         scope.launch {
             try {
-                val file = withContext(Dispatchers.IO) {
+                val built = withContext(Dispatchers.IO) {
                     AppFactory.export(ctx, record, e.iconPng, AppFactory.ExportFormat.APK)
                 }
+                // A short file name for the share sheet; package ids are long and some apps refuse them.
+                val shareName = record.label.replace(Regex("[^A-Za-z0-9._-]"), "_").trim('_').ifEmpty { "app" }.take(40) + ".apk"
+                val file = withContext(Dispatchers.IO) {
+                    val named = java.io.File(built.parentFile, shareName)
+                    if (named.absolutePath != built.absolutePath) built.copyTo(named, overwrite = true)
+                    named
+                }
                 val uri = androidx.core.content.FileProvider.getUriForFile(ctx, "${ctx.packageName}.files", file)
-                val send = Intent(Intent.ACTION_SEND)
-                    .setType("application/vnd.android.package-archive")
-                    .putExtra(Intent.EXTRA_STREAM, uri)
-                    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                ctx.startActivity(Intent.createChooser(send, ctx.getString(R.string.main_share_apk)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+                // ClipData is required so apps opened from the chooser keep read permission to the URI.
+                val send = Intent(Intent.ACTION_SEND).apply {
+                    type = "application/vnd.android.package-archive"
+                    putExtra(Intent.EXTRA_STREAM, uri)
+                    putExtra(Intent.EXTRA_SUBJECT, shareName)
+                    clipData = android.content.ClipData.newUri(ctx.contentResolver, shareName, uri)
+                    addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                val chooser = Intent.createChooser(send, ctx.getString(R.string.main_share_apk)).apply {
+                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                }
+                ctx.startActivity(chooser)
                 message = ""
             } catch (ex: Exception) {
                 message = ctx.getString(R.string.core_failed_detail, ex.javaClass.simpleName, ex.message)

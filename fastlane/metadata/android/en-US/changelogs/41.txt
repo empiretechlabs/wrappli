@@ -1,0 +1,1 @@
+Share APK from App details works again: the file keeps its read permission through the system share sheet.
