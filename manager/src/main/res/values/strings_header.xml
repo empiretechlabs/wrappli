@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="header_note_61">The header bar uses a normal surface color (like other Android apps), not the site\'s theme color.</string>
+    <string name="header_note_62">The system status and navigation bars use a normal surface color too (not a blue accent strip).</string>
 </resources>

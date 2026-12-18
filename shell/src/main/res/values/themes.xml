@@ -4,6 +4,12 @@
     <style name="Shell" parent="android:Theme.DeviceDefault">
         <item name="android:windowActionBar">false</item>
         <item name="android:windowNoTitle">true</item>
+        <!-- Not the OEM accent blue: status/nav match a normal light surface until code applies DayNight. -->
+        <item name="android:statusBarColor">@android:color/white</item>
+        <item name="android:navigationBarColor">@android:color/white</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:windowLightNavigationBar">true</item>
     </style>
 
     <!-- Two lines in a 64dp bar, like Chrome's custom tabs: title 17sp, address or page title 13sp,

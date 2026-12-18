@@ -242,12 +242,8 @@ open class MainActivity : Activity() {
         column.addView(pageBox, LinearLayout.LayoutParams(MATCH_PARENT, 0, 1f))
         root.addView(column, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         root.setOnApplyWindowInsetsListener { v, insets -> applyInsets(v, insets) }
-        // Edge-to-edge: status/nav sit on a normal surface, not the site's theme-color.
-        run {
-            val surface = obtainSurfaceColor()
-            root.setBackgroundColor(surface)
-            setLightBars(isLight(surface))
-        }
+        // Status/nav: solid surface (not OEM accent or the site's theme-color).
+        applyChromeSurface(root)
         // The strip kept clear of the camera: black, or a neutral chrome color.
         cameraStrip = CameraStrip(this, root, config, MenuTab.DEFAULT_COLOR).also { it.start() }
         setContentView(root)
@@ -255,6 +251,8 @@ open class MainActivity : Activity() {
         // Always, also when not full screen: after full screen was turned off in Wrappli the screen
         // is made again, and Android keeps the bars hidden for the new one unless told otherwise.
         fullscreen.setBars(visible = !config.fullScreen, keepNavigation = config.keepNavigationBar)
+        // setBars rewrites systemUiVisibility and can drop light status-bar icons; restore them.
+        applyChromeSurface(root)
         find = FindInPage(this, root, ::updateBackCallback)
         if (TvRemote.isTv(this)) tv = TvRemote(this, { popups.webView ?: web }, ::openMenu, passKeys = { fullscreen.isOn }, covered = { findOpen || errors.isShown },
             floating = { tab?.view?.takeIf { it.visibility == android.view.View.VISIBLE } },
@@ -1079,7 +1077,26 @@ open class MainActivity : Activity() {
         }
     }
 
-    /** Dark status and navigation bar icons on a light theme color, light icons on a dark one. */
+    /**
+     * Status and navigation bars match a normal app surface (not DeviceDefault’s accent blue
+     * and not the site’s theme-color / backgroundColor on the decor view).
+     */
+    @Suppress("DEPRECATION")
+    private fun applyChromeSurface(root: android.view.View) {
+        val surface = obtainSurfaceColor()
+        root.setBackgroundColor(surface)
+        window.decorView.setBackgroundColor(surface)
+        // Opaque surface: some OEMs still paint an accent behind a transparent status bar.
+        window.statusBarColor = surface
+        window.navigationBarColor = surface
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.isStatusBarContrastEnforced = false
+            window.isNavigationBarContrastEnforced = false
+        }
+        setLightBars(isLight(surface))
+    }
+
+    /** Dark status and navigation bar icons on a light surface, light icons on a dark one. */
     @Suppress("DEPRECATION")
     private fun setLightBars(light: Boolean) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {

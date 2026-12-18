@@ -1,0 +1,1 @@
+Status and navigation bars use a normal surface color (no blue accent strip at the top).

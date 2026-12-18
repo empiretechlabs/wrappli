@@ -105,13 +105,16 @@ class Fullscreen(
     @Suppress("DEPRECATION")
     fun setBars(visible: Boolean, keepNavigation: Boolean = false) {
         val w = activity.window
+        // Keep light status/nav icons if already set: rewriting systemUiVisibility clears them.
+        val light = View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+        val keepLight = w.decorView.systemUiVisibility and light
         // The older flags too: they also hide the bars on every version.
         w.decorView.systemUiVisibility = when {
             visible -> View.SYSTEM_UI_FLAG_LAYOUT_STABLE
             keepNavigation -> View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
             else -> View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY or
                 View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION
-        }
+        } or keepLight
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val c = w.decorView.windowInsetsController ?: w.insetsController ?: return
             if (visible) c.show(WindowInsets.Type.systemBars())
