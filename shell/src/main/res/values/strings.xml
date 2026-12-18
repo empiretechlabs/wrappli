@@ -8,6 +8,12 @@
     <string name="menu_text_and_zoom">Text and zoom…</string>
     <string name="menu_site_permissions">Site permissions…</string>
     <string name="menu_session_cookies">Session cookies…</string>
+    <string name="menu_proxy">Proxy…</string>
+    <string name="proxy_title">Proxy</string>
+    <string name="proxy_help">One line: host:port, user:pass@host:port, or socks5://user:pass@host:port. Empty clears it. This app\'s pages use it instead of your phone\'s IP.</string>
+    <string name="proxy_hint">user:pass@host:port</string>
+    <string name="proxy_apply">Apply</string>
+    <string name="proxy_clear">Clear</string>
     <string name="session_cookies">Session cookies</string>
     <string name="session_cookies_help">Paste cookies from your browser for this site (Cookie header, name=value lines, or Cookie-Editor JSON). Only your own session.</string>
     <string name="session_cookies_hint">name=value; …</string>

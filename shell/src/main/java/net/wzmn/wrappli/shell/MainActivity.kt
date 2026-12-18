@@ -639,6 +639,7 @@ open class MainActivity : Activity() {
             R.string.find_in_page -> find.open(popups.webView ?: web)
             R.string.reader_view -> { readerInPopup = popups.webView != null; autoReader.openedByHand(); Reader.open(this, popups.webView ?: web, REQUEST_READER) }
             R.string.session_cookies -> showSessionCookies()
+            R.string.proxy_title -> showProxy()
         }
     }
 
@@ -651,6 +652,21 @@ open class MainActivity : Activity() {
                 config = ShellConfig.load(this)
                 applySessionCookies()
                 listOfNotNull(web, popups.webView).forEach { it.reload() }
+            }
+        }
+    }
+
+    /** Set or clear the proxy from the ⋮ menu; applies and reloads through it. */
+    private fun showProxy() {
+        ProxyUi.show(this, config.proxy) { next ->
+            keepInWrappli("proxy", next) {
+                config = config.copy(proxy = next)
+                SiteProxy.apply(config) {
+                    runOnUiThread {
+                        if (isFinishing || isDestroyed) return@runOnUiThread
+                        listOfNotNull(web, popups.webView).forEach { it.reload() }
+                    }
+                }
             }
         }
     }

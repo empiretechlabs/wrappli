@@ -2333,84 +2333,30 @@ private fun AutoRefreshRows(s: AppSettingsState, changed: (String) -> Unit) {
     }
 }
 
-/** HTTP/SOCKS5 proxy for this app's WebView ([ProxySetting]). Empty host = off. */
-@OptIn(ExperimentalLayoutApi::class)
+/** One-line HTTP/SOCKS5 proxy ([ProxySetting]), same format as the app's ⋮ → Proxy… */
 @Composable
 private fun ProxyField(value: String, onChange: (String) -> Unit) {
-    val parts = remember(value) { net.wzmn.wrappli.webmanifest.ProxySetting.parse(value) }
-    var host by remember(value) { mutableStateOf(parts?.host.orEmpty()) }
-    var port by remember(value) { mutableStateOf(parts?.port?.toString() ?: "8080") }
-    var user by remember(value) { mutableStateOf(parts?.user.orEmpty()) }
-    var pass by remember(value) { mutableStateOf(parts?.pass.orEmpty()) }
-    var socks by remember(value) { mutableStateOf(parts?.socks == true) }
-    fun commit(h: String = host, p: String = port, u: String = user, pw: String = pass, s: Boolean = socks) {
-        val trimmed = h.trim()
-        if (trimmed.isEmpty()) {
-            onChange("")
-            return
-        }
-        val portNum = p.toIntOrNull() ?: if (s) 1080 else 8080
-        val next = net.wzmn.wrappli.webmanifest.ProxySetting.normalize(
-            net.wzmn.wrappli.webmanifest.ProxySetting.format(
-                net.wzmn.wrappli.webmanifest.ProxySetting.Parts(trimmed.lowercase(), portNum, u.trim(), pw, s),
-            ),
-        ).orEmpty()
-        onChange(next)
-    }
+    val parsed = remember(value) { net.wzmn.wrappli.webmanifest.ProxySetting.parse(value) }
     Column(Modifier.fillMaxWidth().padding(vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Text(stringResource(R.string.proxy_title), style = MaterialTheme.typography.bodyLarge)
         Text(stringResource(R.string.proxy_help), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-        FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = !socks, onClick = { socks = false; commit(s = false) }, label = { Text(stringResource(R.string.proxy_type_http)) })
-            FilterChip(selected = socks, onClick = {
-                socks = true
-                if (port == "8080" || port.isBlank()) port = "1080"
-                commit(s = true)
-            }, label = { Text(stringResource(R.string.proxy_type_socks)) })
-        }
         OutlinedTextField(
-            value = host,
-            onValueChange = { host = it.take(253); commit(h = host) },
-            label = { Text(stringResource(R.string.proxy_host)) },
+            value = value,
+            onValueChange = { onChange(it.take(net.wzmn.wrappli.webmanifest.ProxySetting.MAX_CHARS)) },
+            placeholder = { Text(stringResource(R.string.proxy_hint)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth().remoteLeavesField(),
         )
-        OutlinedTextField(
-            value = port,
-            onValueChange = { port = it.filter { c -> c.isDigit() }.take(5); commit(p = port) },
-            label = { Text(stringResource(R.string.proxy_port)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().remoteLeavesField(),
-        )
-        OutlinedTextField(
-            value = user,
-            onValueChange = { user = it.take(200); commit(u = user) },
-            label = { Text(stringResource(R.string.proxy_user)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth().remoteLeavesField(),
-        )
-        OutlinedTextField(
-            value = pass,
-            onValueChange = { pass = it.take(200); commit(pw = pass) },
-            label = { Text(stringResource(R.string.proxy_pass)) },
-            singleLine = true,
-            visualTransformation = androidx.compose.ui.text.input.PasswordVisualTransformation(),
-            modifier = Modifier.fillMaxWidth().remoteLeavesField(),
-        )
-        val summary = when {
-            host.isBlank() -> stringResource(R.string.proxy_summary_off)
-            net.wzmn.wrappli.webmanifest.ProxySetting.parse(value) == null && host.isNotBlank() -> stringResource(R.string.proxy_invalid)
-            else -> stringResource(R.string.proxy_summary_on, value.ifBlank { host })
-        }
-        Text(
-            summary,
-            style = MaterialTheme.typography.bodySmall,
-            color = if (host.isNotBlank() && value.isBlank()) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-        )
-        if (value.isNotBlank() || host.isNotBlank()) {
-            TextButton(onClick = {
-                host = ""; port = "8080"; user = ""; pass = ""; socks = false; onChange("")
-            }) { Text(stringResource(R.string.proxy_clear)) }
+        if (value.isNotBlank()) {
+            Text(
+                if (parsed == null) stringResource(R.string.proxy_invalid)
+                else stringResource(R.string.proxy_summary_on, net.wzmn.wrappli.webmanifest.ProxySetting.normalize(value).orEmpty()),
+                style = MaterialTheme.typography.bodySmall,
+                color = if (parsed == null) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            TextButton(onClick = { onChange("") }) { Text(stringResource(R.string.proxy_clear)) }
+        } else {
+            Text(stringResource(R.string.proxy_summary_off), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

@@ -212,6 +212,9 @@ class ShellLinkProvider : ContentProvider() {
             key == "sessionCookies" -> record.copy(
                 sessionCookies = net.wzmn.wrappli.webmanifest.SessionCookies.normalize(extras.getString("value")),
             )
+            key == "proxy" -> record.copy(
+                proxy = net.wzmn.wrappli.webmanifest.ProxySetting.normalize(extras.getString("value")),
+            )
             else -> return null
         }.copy(updatedAt = System.currentTimeMillis())
         AppStore.save(ctx, r)

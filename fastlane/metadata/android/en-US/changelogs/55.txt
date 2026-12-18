@@ -1,0 +1,1 @@
+Proxy in the app's ⋮ menu, and a single-line proxy field (user:pass@host:port) in Advanced — same format in both places.
