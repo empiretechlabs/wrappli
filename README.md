@@ -48,6 +48,7 @@ home-screen shortcut:
 - **Auto refresh**: reloads the page at the interval you set
 - **App lock**: opens with your fingerprint, face or screen lock
 - **Site permissions**: allow the camera, microphone and location for each site
+- **Proxy**: optional HTTP or SOCKS5 proxy per app (Advanced), so that site’s traffic uses it instead of your phone’s IP
 - **Secure connections**: unencrypted pages are blocked, with exceptions for devices at home
 - **Sharing**: send an app with its settings as a link
 - **Updates**: update all your apps at once and stay signed in

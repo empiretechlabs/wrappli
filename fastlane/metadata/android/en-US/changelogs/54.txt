@@ -1,0 +1,1 @@
+Per-app proxy: under Advanced, set an HTTP or SOCKS5 proxy (optional login) so that app's pages use it instead of your phone's IP. Update your apps after installing this Wrappli.

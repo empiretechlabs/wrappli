@@ -293,6 +293,17 @@ open class MainActivity : Activity() {
             popups.webView?.let(AdBlocker::install)
         }
 
+        // Proxy before the first load so the site never sees the phone's direct IP.
+        SiteProxy.apply(config) {
+            runOnUiThread {
+                if (isFinishing || isDestroyed) return@runOnUiThread
+                startFirstLoad(savedInstanceState)
+            }
+        }
+    }
+
+    /** First navigation after the WebView (and optional proxy) is ready. */
+    private fun startFirstLoad(savedInstanceState: android.os.Bundle?) {
         signInAsked = savedInstanceState?.getString(KEY_SIGN_IN)?.let(Uri::parse)
         if (this is SignInActivity) {
             // Open to other apps: only for one made by the same Wrappli, and only at this app's own site.
