@@ -140,7 +140,9 @@ object AppFactory {
         "language" to record.language,
         // Only the scripts' hash: the app fetches the list itself when it changed (ShellLinkProvider "userScripts").
         "userScripts" to AppStore.userScriptsHash(context, record.packageName),
-        "headerShown" to record.headerShown,
+        // Always a concrete value in the APK: null meant "app decides", which left standalone
+        // installs without the header bar that every Wrappli build is meant to start with.
+        "headerShown" to (record.headerShown ?: (record.menuStyle == MenuStyle.HEADER)),
         "showAddress" to record.showAddress,
         "pullAction" to record.effectivePull,
         // What pulling down does when on (also while off): the menu names its switch after it.

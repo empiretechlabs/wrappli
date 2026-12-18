@@ -432,8 +432,8 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
                 d.startUrl = m.startUrl
                 d.scope = m.scope
                 d.display = m.display
-                // The site asks for the whole screen in its manifest: where the app starts.
-                d.fullScreen = m.display == "fullscreen"
+                // Keep the header bar on new builds. Full screen is a Wrappli choice (Settings →
+                // Screen), not taken from the site's manifest display mode.
                 d.themeHex = m.themeColor?.let(CssColor::toHex).orEmpty()
                 d.backgroundColor = m.backgroundColor
                 d.iconPng = site.iconPng
@@ -1359,7 +1359,37 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             iconCutout = e.iconCutout,
             iconTint = CssColor.parse(e.iconTintHex),
             iconTintMode = e.iconTintMode,
+            menuStyle = e.menuStyle,
+            desktop = e.desktop,
             plainHttp = e.plainHttp,
+            theme = e.theme,
+            darkenSites = e.darkenSites,
+            backgroundPlay = e.backgroundPlay,
+            pictureInPicture = e.pictureInPicture,
+            fullScreen = e.fullScreen,
+            safeBrowsing = e.safeBrowsing,
+            keepNavigationBar = e.keepNavigationBar,
+            readerAlways = e.readerAlways,
+            readerLinks = e.readerLinks,
+            tvLinks = e.tvLinks,
+            clearOnOpen = e.clearOnOpen,
+            autoRefresh = e.autoRefresh,
+            autoRefreshEvery = e.autoRefreshEvery,
+            autoRefreshBackground = e.autoRefreshBackground,
+            cameraSpace = e.cameraSpace,
+            cameraSpaceTall = e.cameraSpaceTall,
+            appLock = e.appLock,
+            appLockAfter = e.appLockAfter,
+            language = e.language,
+            blockedPermissions = e.blockedPermissions,
+            userAgentMode = if (e.userAgentMode == UserAgents.MODE_CUSTOM && e.userAgentCustom.isBlank()) UserAgents.MODE_CHROME else e.userAgentMode,
+            userAgentCustom = e.userAgentCustom.trim().takeIf { e.userAgentMode == UserAgents.MODE_CUSTOM && it.isNotEmpty() },
+            // Same default as a Wrappli install: header bar on unless the form chose otherwise.
+            headerShown = e.headerShown,
+            showAddress = e.showAddress,
+            pullAction = e.pullAction,
+            pullOn = e.pullOn,
+            blockAds = e.blockAds,
             linkHandlers = e.linkHandlers,
             userHosts = e.userHosts,
             siteHosts = e.siteHosts,
