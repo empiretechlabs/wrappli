@@ -37,6 +37,7 @@ object PageMenu {
         SHARE,
         Item(R.string.find_in_page, R.drawable.ic_search),
         Item(R.string.reader_view, R.drawable.ic_reader),
+        Item(R.string.translate_page, R.drawable.ic_translate),
         Item(R.string.text_and_zoom, R.drawable.ic_text_size, R.string.menu_text_and_zoom),
         null,
         Item(R.string.site_permissions, R.drawable.ic_lock, R.string.menu_site_permissions),
@@ -53,6 +54,7 @@ object PageMenu {
         SHARE,
         Item(R.string.find_in_page, R.drawable.ic_search),
         Item(R.string.reader_view, R.drawable.ic_reader),
+        Item(R.string.translate_page, R.drawable.ic_translate),
         Item(R.string.text_and_zoom, R.drawable.ic_text_size, R.string.menu_text_and_zoom),
     )
 
@@ -67,6 +69,8 @@ object PageMenu {
     /** While auto refresh is set in Wrappli: starts and stops it. */
     val AUTO_REFRESH = Item(R.string.auto_refresh, R.drawable.ic_timer)
     val DESKTOP = Item(R.string.desktop_site, R.drawable.ic_desktop)
+    /** Translate pages into the app / phone language as they load. */
+    val AUTO_TRANSLATE = Item(R.string.auto_translate, R.drawable.ic_translate)
     /** On a TV: the remote's arrows jump between links; off, they move a pointer ([TvRemote]). */
     val TV_LINKS = Item(R.string.tv_links, R.drawable.ic_dpad)
     /** The whole screen: Android's bars hidden, the floating menu button. */

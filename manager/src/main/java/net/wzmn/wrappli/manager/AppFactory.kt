@@ -96,6 +96,7 @@ object AppFactory {
         "needsMetadata" to record.needsMetadata,
         "menuStyle" to record.menuStyle,
         "desktop" to record.desktop,
+        "autoTranslate" to record.autoTranslate,
         "plainHttp" to record.plainHttp,
         "userAgentMode" to record.userAgentMode,
         "userAgentCustom" to record.userAgentCustom,

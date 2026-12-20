@@ -54,6 +54,8 @@ class PopupHost(
     private val pullToRefresh: () -> Boolean = { true },
     /** The bar's ⋮: the page menu for the pop-up's page, under [anchor]. */
     private val showMenu: (View) -> Unit = {},
+    /** After a pop-up page finishes loading (auto translate). */
+    private val pageFinished: (WebView, String?) -> Unit = { _, _ -> },
     /** The pop-up's page went somewhere else (null: a page start), or the pop-up closed. */
     private val onNavigated: (WebView, String?) -> Unit = { _, _ -> },
     /**
@@ -213,6 +215,7 @@ class PopupHost(
                 VideoPosters.install(view)
                 DownloadHooks.install(view)
                 if (title.text.isNullOrEmpty()) title.text = url?.let { Uri.parse(it).host }
+                pageFinished(view, url)
             }
         }
         web.webChromeClient = object : WebChromeClient() {

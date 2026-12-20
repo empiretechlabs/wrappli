@@ -54,7 +54,7 @@ object ShareLink {
     private val KEYS = listOf(
         "label", "startUrl", "scope", "display", "themeColor",
         "iconBackground", "iconShape", "iconScale", "iconCutout", "iconTint", "iconTintMode",
-        "desktop", "userAgentMode", "userAgentCustom", "blockedPermissions", "theme", "darkenSites",
+        "desktop", "autoTranslate", "userAgentMode", "userAgentCustom", "blockedPermissions", "theme", "darkenSites",
         "backgroundPlay", "pictureInPicture", "fullScreen", "safeBrowsing", "keepNavigationBar",
         "readerAlways", "readerLinks", "tvLinks", "clearOnOpen", "autoRefresh", "autoRefreshEvery", "autoRefreshBackground",
         "cameraSpace", "cameraSpaceTall", "headerShown", "showAddress", "pullAction", "pullOn", "blockAds",
@@ -156,7 +156,7 @@ object ShareLink {
         d.iconShape = r.iconShape; d.iconScale = r.iconScale; d.iconCutout = r.iconCutout
         r.iconTint?.let { d.iconTintHex = net.wzmn.wrappli.webmanifest.CssColor.toHex(it) }
         d.iconTintMode = r.iconTintMode
-        d.desktop = r.desktop; d.plainHttp = r.plainHttp
+        d.desktop = r.desktop; d.autoTranslate = r.autoTranslate; d.plainHttp = r.plainHttp
         d.userAgentMode = r.userAgentMode; d.userAgentCustom = r.userAgentCustom.orEmpty()
         d.blockedPermissions = r.blockedPermissions
         d.theme = r.theme; d.darkenSites = r.darkenSites

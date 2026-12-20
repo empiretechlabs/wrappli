@@ -20,7 +20,7 @@ class AppRecordJsonTest {
         scope = "https://example.com/", display = "fullscreen", themeColor = 0xff112233.toInt(), backgroundColor = 0xff445566.toInt(),
         iconMaskable = true, iconBackground = 0xff778899.toInt(), iconShape = IconShape.CIRCLE, iconScale = 1.5f,
         iconCutout = IconCutout.AUTO, iconTint = 0xffaabbcc.toInt(), iconTintMode = IconTintMode.MULTIPLY,
-        menuStyle = MenuStyle.NONE, desktop = true, plainHttp = PlainHttp.LOCAL, userAgentMode = UserAgents.MODE_CUSTOM,
+        menuStyle = MenuStyle.NONE, desktop = true, autoTranslate = true, plainHttp = PlainHttp.LOCAL, userAgentMode = UserAgents.MODE_CUSTOM,
         userAgentCustom = "Agent/1", sessionCookies = "sid=abc; Domain=.example.com; Path=/", blockedPermissions = setOf("camera", "location"), theme = "dark", darkenSites = true,
         backgroundPlay = true, pictureInPicture = true, fullScreen = true, safeBrowsing = true, keepNavigationBar = true, readerAlways = true, readerLinks = false, tvLinks = false, clearOnOpen = true, autoRefresh = true, autoRefreshEvery = 300, autoRefreshBackground = true, cameraSpace = CameraSpace.PAGE, cameraSpaceTall = true, appLock = true, appLockAfter = 60, language = "de", headerShown = false, showAddress = true,
         pullAction = PullAction.READER, pullOn = false, blockAds = false,

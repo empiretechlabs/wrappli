@@ -3,4 +3,5 @@
     <string name="header_note_61">The header bar uses a normal surface color (like other Android apps), not the site\'s theme color.</string>
     <string name="header_note_62">The system status and navigation bars use a normal surface color too (not a blue accent strip).</string>
     <string name="share_note_63">Shared APKs include a short caption so recipients know it is a Wrappli app (the site loads online). The shell is no longer shrunk to a suspiciously tiny file.</string>
+    <string name="translate_note_64">Translate is in the app\'s ⋮ menu. Auto translate is in Settings → Advanced, and as a switch in the same ⋮ menu.</string>
 </resources>

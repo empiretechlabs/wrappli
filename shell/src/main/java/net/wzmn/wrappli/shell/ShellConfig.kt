@@ -27,6 +27,8 @@ data class ShellConfig(
     val menuStyle: String,
     /** Present the app as a desktop browser: user agent and a wide page. */
     val desktop: Boolean = false,
+    /** Translate pages into the app / phone language as they load. */
+    val autoTranslate: Boolean = false,
     /** Unencrypted connections the pages may make: [PlainHttp] (local only: [LocalNetwork]). */
     val plainHttp: String = PlainHttp.OFF,
     /** [net.wzmn.wrappli.webmanifest.UserAgents] mode, and the custom string for MODE_CUSTOM. */
@@ -143,6 +145,7 @@ data class ShellConfig(
          */
         val LIVE_KEYS = setOf(
             "startUrl", "scope", "themeColor", "backgroundColor", "needsMetadata", "menuStyle", "desktop",
+            "autoTranslate",
             "userAgentMode", "userAgentCustom", "blockedPermissions", "theme", "darkenSites",
             "backgroundPlay", "pictureInPicture", "headerShown", "showAddress", "pullAction", "blockAds", "pullKind",
             "fullScreen", "safeBrowsing", "keepNavigationBar", "cameraSpace", "cameraSpaceTall", "appLock", "appLockAfter", "language",
@@ -213,6 +216,7 @@ data class ShellConfig(
                     else -> MENU_HEADER
                 },
                 desktop = json["desktop"] == true,
+                autoTranslate = json["autoTranslate"] == true,
                 plainHttp = PlainHttp.fromJson(json),
                 theme = (json["theme"] as? String)?.takeIf { it in listOf("system", "light", "dark") } ?: "system",
                 darkenSites = json["darkenSites"] == true,

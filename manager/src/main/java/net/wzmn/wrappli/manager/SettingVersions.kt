@@ -16,6 +16,7 @@ object SettingVersions {
     /** Settings the apps take without a new APK: the keys of their live config. */
     val LIVE_KEYS = setOf(
         "startUrl", "scope", "themeColor", "backgroundColor", "needsMetadata", "menuStyle", "desktop",
+        "autoTranslate",
         "userAgentMode", "userAgentCustom", "blockedPermissions", "theme", "darkenSites",
         "backgroundPlay", "pictureInPicture", "headerShown", "showAddress", "pullAction", "blockAds", "pullKind",
         "fullScreen", "safeBrowsing", "keepNavigationBar", "cameraSpace", "cameraSpaceTall", "appLock", "appLockAfter", "language",
@@ -31,7 +32,7 @@ object SettingVersions {
 
     /** Since which note: settings (and features) newer than [LIVE]. */
     val SINCE = mapOf(
-        "headerShown" to 20, "showAddress" to 20, "pullAction" to 20, "blockAds" to 20, "pullKind" to 22, "fullScreen" to 37, "safeBrowsing" to 41, "keepNavigationBar" to 42, "cameraSpace" to 52, "cameraSpaceTall" to 52, "appLock" to 43, "appLockAfter" to 43, "language" to 44, "userScripts" to 46, "readerAlways" to 53, "readerLinks" to 53, "tvLinks" to 54, "autoRefresh" to 54, "autoRefreshEvery" to 54, "autoRefreshBackground" to 54, "clearOnOpen" to 55, "sessionCookies" to 58, "proxy" to 59,
+        "headerShown" to 20, "showAddress" to 20, "pullAction" to 20, "blockAds" to 20, "pullKind" to 22, "fullScreen" to 37, "safeBrowsing" to 41, "keepNavigationBar" to 42, "cameraSpace" to 52, "cameraSpaceTall" to 52, "appLock" to 43, "appLockAfter" to 43, "language" to 44, "userScripts" to 46, "readerAlways" to 53, "readerLinks" to 53, "tvLinks" to 54, "autoRefresh" to 54, "autoRefreshEvery" to 54, "autoRefreshBackground" to 54, "clearOnOpen" to 55, "sessionCookies" to 58, "proxy" to 59, "autoTranslate" to 64,
         SITE_DATA to 21, SET_PERMISSION to 24,
     )
 

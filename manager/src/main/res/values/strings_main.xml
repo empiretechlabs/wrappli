@@ -140,7 +140,7 @@
     <string name="main_rename_package_text">Android treats a different package name as a different app. The one now on the phone is removed; its data and sign-ins are not moved. The new app is installed empty.</string>
     <string name="main_summary_notif_off">Off: sites cannot ask</string>
     <string name="main_summary_notif_on">Sites may ask to send notifications</string>
-    <string name="main_summary_advanced">Desktop site, browser identity, session cookies</string>
+    <string name="main_summary_advanced">Desktop site, auto translate, browser identity, session cookies</string>
     <!-- %1$s is what a pull-down does, in lower case, or "off" -->
     <!-- %1$s is a list of permission names, for example camera, location -->
     <string name="main_pull_gesture">Pull-down gesture</string>
@@ -169,6 +169,8 @@
     <string name="main_safe_browsing">Google Safe Browsing</string>
     <string name="main_safe_browsing_desc">Warns before sites known to be dangerous. The addresses you visit are checked with Google. Needs Google Play services on the phone.</string>
     <string name="main_desktop_site">Desktop site</string>
+    <string name="main_auto_translate">Auto translate</string>
+    <string name="main_auto_translate_desc">Translate pages into your language as they load. ⋮ → Translate still works when this is off.</string>
     <string name="main_user_agent">User agent</string>
     <string name="main_app_no_answer">The app did not answer, so what it keeps itself cannot be shown.</string>
     <string name="main_text_size">Text size</string>

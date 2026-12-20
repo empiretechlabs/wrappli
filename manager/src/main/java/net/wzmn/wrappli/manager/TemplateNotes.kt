@@ -78,6 +78,7 @@ object TemplateNotes {
         Note(61, R.string.header_note_61),
         Note(62, R.string.header_note_62),
         Note(63, R.string.share_note_63),
+        Note(64, R.string.translate_note_64),
     )
 
     val latest: Int get() = all.maxOf { it.number }

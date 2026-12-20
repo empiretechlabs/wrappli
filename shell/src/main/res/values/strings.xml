@@ -133,6 +133,10 @@
     <string name="cert_just_now">just now</string>
     <string name="app_settings">Settings</string>
     <string name="desktop_site">Desktop site</string>
+    <string name="translate_page">Translate</string>
+    <string name="show_original">Show original</string>
+    <string name="auto_translate">Auto translate</string>
+    <string name="translate_failed">Nothing to translate on this page</string>
     <string name="empire_broadcast_channel">Updates</string>
     <string name="pull_to_reader">Pull for reader view</string>
 </resources>

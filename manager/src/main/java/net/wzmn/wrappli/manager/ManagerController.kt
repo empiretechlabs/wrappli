@@ -42,6 +42,7 @@ class SharedLink(val url: String, val shared: Shared?, val apps: List<Pair<AppRo
 /** The settings both the new-app form and the edit form offer ([AppSettings]). */
 interface AppSettingsState {
     var desktop: Boolean
+    var autoTranslate: Boolean
     var plainHttp: String
     var linkHandlers: List<LinkHandler>
     var theme: String
@@ -129,6 +130,7 @@ class Draft(val inputUrl: String) : AppSettingsState {
     var iconTintMode by mutableStateOf(IconTintMode.FILL)
     var menuStyle by mutableStateOf(MenuStyle.HEADER)
     override var desktop by mutableStateOf(false)
+    override var autoTranslate by mutableStateOf(false)
     override var linkHandlers by mutableStateOf<List<LinkHandler>>(emptyList())
     override var plainHttp by mutableStateOf(PlainHttp.OFF)
     override var theme by mutableStateOf("system")
@@ -183,6 +185,7 @@ class EditState(record0: AppRecord, icon: ByteArray?, val copiedFrom: String? = 
     var iconTintMode by mutableStateOf(record.iconTintMode)
     var menuStyle by mutableStateOf(record.menuStyle)
     override var desktop by mutableStateOf(record.desktop)
+    override var autoTranslate by mutableStateOf(record.autoTranslate)
     override var plainHttp by mutableStateOf(record.plainHttp)
     override var userAgentMode by mutableStateOf(record.userAgentMode)
     override var userAgentCustom by mutableStateOf(record.userAgentCustom.orEmpty())
@@ -592,6 +595,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             iconTintMode = d.iconTintMode,
             menuStyle = d.menuStyle,
             desktop = d.desktop,
+            autoTranslate = d.autoTranslate,
             linkHandlers = d.linkHandlers,
             extraHosts = d.extraHosts,
             userHosts = d.userHosts,
@@ -938,6 +942,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             iconTintMode = e.iconTintMode,
             menuStyle = e.menuStyle,
             desktop = e.desktop,
+            autoTranslate = e.autoTranslate,
             plainHttp = e.plainHttp,
             userAgentMode = if (e.userAgentMode == UserAgents.MODE_CUSTOM && e.userAgentCustom.isBlank()) UserAgents.MODE_CHROME else e.userAgentMode,
             blockedPermissions = e.blockedPermissions,
@@ -1073,6 +1078,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             language = e.language,
             blockedPermissions = e.blockedPermissions,
             desktop = e.desktop,
+            autoTranslate = e.autoTranslate,
             userAgentMode = if (e.userAgentMode == UserAgents.MODE_CUSTOM && e.userAgentCustom.isBlank()) r.userAgentMode else e.userAgentMode,
             userAgentCustom = if (e.userAgentMode == UserAgents.MODE_CUSTOM) e.userAgentCustom.trim().takeIf { it.isNotEmpty() } ?: r.userAgentCustom else null,
             sessionCookies = net.wzmn.wrappli.webmanifest.SessionCookies.normalize(e.sessionCookies),
@@ -1390,6 +1396,7 @@ class ManagerController(private val ctx: Context, private val scope: CoroutineSc
             iconTintMode = e.iconTintMode,
             menuStyle = e.menuStyle,
             desktop = e.desktop,
+            autoTranslate = e.autoTranslate,
             plainHttp = e.plainHttp,
             theme = e.theme,
             darkenSites = e.darkenSites,

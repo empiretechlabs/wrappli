@@ -91,6 +91,8 @@ open class MainActivity : Activity() {
     /** On a TV: when Back was last pressed with nowhere left to go back to. */
     private var backToLeave = 0L
     private var headerShown = true
+    /** After Show original: do not auto-translate this address again until the page changes. */
+    private var holdOriginalUrl: String? = null
     /** The header bar is on screen: chosen, and the app not set to full screen (which has the menu button). */
     private val showHeader get() = headerShown && !config.fullScreen
     /** What the page plays now (audible), for the "now playing" card and the floating window. */
@@ -201,9 +203,20 @@ open class MainActivity : Activity() {
                 listOfNotNull(web, popups.webView).forEach { applyDesktop(it); it.reload() }
             }
         }
+        val autoTranslateToggle = HeaderBar.Toggle(PageMenu.AUTO_TRANSLATE, { config.autoTranslate }) { on ->
+            keepInWrappli("autoTranslate", on) {
+                if (config.autoTranslate != on) config = config.copy(autoTranslate = on)
+                if (on) {
+                    holdOriginalUrl = null
+                    listOfNotNull(web, popups.webView).forEach { maybeAutoTranslate(it, it.url) }
+                } else {
+                    listOfNotNull(web, popups.webView).forEach { showOriginal(it) }
+                }
+            }
+        }
         val refreshToggle = HeaderBar.Toggle(PageMenu.AUTO_REFRESH, { autoRefresh.isOn }) { on -> autoRefresh.setOn(on) }
         val remoteToggle = HeaderBar.Toggle(PageMenu.TV_LINKS, { tv?.links == true }) { on -> tv?.links = on; keepInWrappli("tvLinks", on) }
-        val toggles = { listOfNotNull(remoteToggle.takeIf { tv != null }, refreshToggle.takeIf { config.autoRefresh }, headerToggle.takeIf { !config.fullScreen }, fullToggle.takeIf { !localToggles }, pullToggle(), adsToggle.takeIf { AdBlocker.available || !localToggles }, desktopToggle) }
+        val toggles = { listOfNotNull(remoteToggle.takeIf { tv != null }, refreshToggle.takeIf { config.autoRefresh }, headerToggle.takeIf { !config.fullScreen }, fullToggle.takeIf { !localToggles }, pullToggle(), adsToggle.takeIf { AdBlocker.available || !localToggles }, desktopToggle, autoTranslateToggle) }
         // Normal surface toolbar (like Chrome / system apps), not filled with theme-color.
         val h = HeaderBar(this, config.name, barColor, ::onPageMenu, toggles, config.showAddress, addressInMenu = localToggles)
         column.addView(h.view, LinearLayout.LayoutParams(MATCH_PARENT, (64 * resources.displayMetrics.density).toInt()))
@@ -282,7 +295,8 @@ open class MainActivity : Activity() {
             otherApp = { u, from, stay, left, cancel -> !leavesForOwn(u) && !isOwnSignIn(u) && otherApps.handle(u, from, stay, left, cancel) },
             showMenu = { anchor ->
                 PageMenuPopup(this).show(anchor, PageMenu.POPUP_ITEMS, isOn = { false }, alignEnd = true, top = PageMenu.TOP, enabled = ::menuEnabled, overAnchor = true, quick = ::quickShare) { onPageMenu(it.label) }
-            })
+            },
+            pageFinished = { v, url -> maybeAutoTranslate(v, url) })
         // Requests made by the site's service worker do not pass through the WebViewClient: the
         // home-network filter, and the app's part of push notifications (WebPush).
         WebPush.installServiceWorkerClient(this, config)
@@ -641,6 +655,48 @@ open class MainActivity : Activity() {
             R.string.reader_view -> { readerInPopup = popups.webView != null; autoReader.openedByHand(); Reader.open(this, popups.webView ?: web, REQUEST_READER) }
             R.string.session_cookies -> showSessionCookies()
             R.string.proxy_title -> showProxy()
+            R.string.translate_page -> translateCurrent()
+        }
+    }
+
+    private fun translateTarget() = PageTranslate.targetLang(this, config.language)
+
+    /** ⋮ Translate: this page into the phone language, or Show original if already translated. */
+    private fun translateCurrent() {
+        val w = popups.webView ?: web
+        val url = w.url?.takeIf { it.startsWith("http") } ?: run {
+            Toast.makeText(this, R.string.translate_failed, Toast.LENGTH_SHORT).show()
+            return
+        }
+        if (PageTranslate.isTranslated(url)) showOriginal(w)
+        else {
+            holdOriginalUrl = null
+            w.loadUrl(PageTranslate.translateUrl(url, translateTarget()))
+        }
+    }
+
+    private fun showOriginal(w: android.webkit.WebView) {
+        val url = w.url ?: return
+        if (!PageTranslate.isTranslated(url)) return
+        val original = PageTranslate.originalOf(url)
+        holdOriginalUrl = original
+        w.loadUrl(original)
+    }
+
+    /** Auto translate: after a page loads in another language, open the translated copy. */
+    private fun maybeAutoTranslate(view: android.webkit.WebView, url: String?) {
+        if (!config.autoTranslate || url == null || !url.startsWith("http")) return
+        if (PageTranslate.isTranslated(url)) return
+        if (holdOriginalUrl != null && url == holdOriginalUrl) return
+        if (holdOriginalUrl != null && url != holdOriginalUrl) holdOriginalUrl = null
+        view.evaluateJavascript(PageTranslate.LANG_JS) { raw ->
+            if (isFinishing || isDestroyed || !config.autoTranslate) return@evaluateJavascript
+            val lang = raw?.trim()?.removeSurrounding("\"")
+            if (PageTranslate.sameLang(lang, translateTarget())) return@evaluateJavascript
+            val now = view.url ?: return@evaluateJavascript
+            if (PageTranslate.isTranslated(now)) return@evaluateJavascript
+            if (holdOriginalUrl != null && now == holdOriginalUrl) return@evaluateJavascript
+            view.loadUrl(PageTranslate.translateUrl(now, translateTarget()))
         }
     }
 
@@ -1049,6 +1105,7 @@ open class MainActivity : Activity() {
             if (url != null && !isWindow) reporter.maybeReport(view, url)
             if (url != null && !isWindow) otherAddresses.maybeCheck(view, url)
             if (url != null && !isWindow && config.inScope(Uri.parse(url))) dispatchPendingClick()
+            maybeAutoTranslate(view, url)
         }
 
         override fun doUpdateVisitedHistory(view: WebView, url: String?, isReload: Boolean) {
